@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#762b3a">
+  <title>AP Loomora | Premium Gift Hampers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span>AP Loomora</span><small>PREMIUM GIFT HAMPERS</small></a>
+  <div class="search"><input id="searchInput" placeholder="Search sarees, colours and gift hampers"><button id="searchBtn" aria-label="Search">⌕</button></div>
+  <nav><button id="accountBtn" class="nav-btn">Account</button><button id="wishlistBtn" class="nav-btn">♡ <span id="wishCount">0</span></button><button id="cartBtn" class="nav-btn">Cart <b id="cartCount">0</b></button></nav>
+</header>
+<div class="categorybar"><a href="#shop">All Hampers</a><a href="#shop" data-cat="Saree Hampers">Saree Hampers</a><a href="#shop" data-cat="Anniversary">Anniversary</a><a href="#shop" data-cat="Birthday">Birthday</a><a href="#shop" data-cat="Wedding">Wedding</a><a href="#shop" data-cat="Custom Hampers">Custom Hampers</a></div>
+<main>
+  <section class="hero">
+    <div><p class="eyebrow">A LITTLE LUXURY, WRAPPED WITH LOVE</p><h1>Beautifully packed.<br><em>Lovingly gifted.</em></h1><p>Discover premium gift hampers thoughtfully curated for birthdays, weddings, anniversaries and every special moment.</p><a class="cta" href="#shop">Explore collection <span>→</span></a></div>
+    <div class="hero-art"><div class="hero-card"><span>THE LOOMORA EDIT</span><strong>Made to<br>be treasured.</strong><small> Sarees • Gift Hampers • Jewels</small></div></div>
+  </section>
+  <section class="trust-row"><span>✦ Carefully curated collections</span><span>✦ Secure checkout (when enabled)</span><span>✦ Personal gifting touch</span></section>
+  <section id="shop" class="shop-section">
+    <div class="section-heading"><div><p class="eyebrow">FIND YOUR FAVOURITE</p><h2>Shop gift hampers</h2></div><select id="sortSelect"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
+    <div id="categoryChips" class="chips"><button class="chip active" data-cat="All">All Hampers</button><button class="chip" data-cat="Saree Hampers">Saree Hampers</button><button class="chip" data-cat="Anniversary">Anniversary</button><button class="chip" data-cat="Birthday">Birthday</button><button class="chip" data-cat="Wedding">Wedding</button><button class="chip" data-cat="Custom Hampers">Custom Hampers</button></div>
+    <div id="productGrid" class="product-grid"></div>
+  </section>
+  <section class="gift-banner"><div><p class="eyebrow">GIFT SOMETHING BEAUTIFUL</p><h2>A lovely box<br>for every occasion.</h2><p>Thoughtfully arranged gifts, wrapped beautifully and ready to make someone smile.</p><a href="#shop" class="text-link">Explore gift hampers →</a></div><div class="gift-visual">WITH<br>LOVE <span>♡</span></div></section>
+</main>
+<footer><div class="footer-brand">AP Loomora</div><p>Premium Gift Hampers</p><div class="footer-links"><a href="#shop">Shop</a><a href="mailto:hello@aploomora.com">Contact</a><a href="#" id="adminLink">Admin</a></div><small>© <span id="year"></span> AP Loomora. All rights reserved.</small></footer>
+
+<div id="overlay" class="overlay hidden"></div>
+<aside id="drawer" class="drawer"><div class="drawer-head"><h3 id="drawerTitle">Your Cart</h3><button id="closeDrawer" class="close">×</button></div><div id="drawerContent"></div></aside>
+<div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div id="modalContent"></div></div></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>
