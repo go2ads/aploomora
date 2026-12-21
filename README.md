@@ -1,64 +1,23 @@
-# AP Loomora – Flipkart-style gift hamper storefront
+# AP Loomora – Firebase product sync update
 
-## Included in this build
-- Flipkart-inspired blue header/navigation and white/light-grey storefront surfaces
-- AP Loomora gift hampers only
-- Home page, occasion categories, featured products
-- Product listing with category, price filters and sorting
-- Product detail page
-- Wishlist and cart with quantity controls
-- Buy Now direct checkout and cart checkout
-- Delivery address form
-- Online payment / COD selection UI
-- COD demo order creation
-- Admin demo dashboard: add/edit/delete products and update locally stored order status
-- Responsive layout: 2 product columns on mobile, 5 on desktop
-- Rounded yellow/orange family buttons
+## What changed in this update
+- Public storefront now subscribes to Firestore products on every device, not only after Admin login.
+- Firestore changes update Home and Product Listing live on desktop and mobile.
+- Admin product form now includes a hosted HTTPS image URL field.
+- Product text/details sync to Firestore.
+- Local gallery file selection remains a local preview only until an image-hosting service is configured. Image bytes are never written into Firestore.
 
-## Preview locally
-Extract the ZIP and open `index.html` in a browser. For best results use VS Code Live Server or any static local server.
-
-## Demo admin
-Open the Admin link in the footer.
-Demo password: `loomora123`
-This is only a local preview gate, NOT secure authentication.
-
-## Important production requirements
-This project is a front-end demonstration. Data is stored in the current browser's localStorage; it is not shared between devices or customers. It does not yet have a secure live backend, customer accounts, real inventory, real payment processing, webhook verification, email/SMS notifications or shipping integrations.
-
-Before accepting real customer orders:
-1. Create Firebase project and Firestore database.
-2. Add Firebase Authentication for customers and admin roles.
-3. Move products, inventory, addresses and orders into Firestore with strict security rules.
-4. Upload product images to Firebase Storage with admin-only write permissions.
-5. Build trusted server-side endpoints (e.g. Firebase Cloud Functions) to create Razorpay orders.
-6. Verify Razorpay signatures server-side and validate signed webhooks before marking orders paid.
-7. Enable COD only after you configure shipping, serviceability, COD confirmation and fraud controls.
-8. Add privacy policy, terms, shipping, cancellation, returns/refund and contact pages.
-9. Test in Razorpay test mode before going live.
-
-Never put Razorpay Key Secret, service account credentials or admin passwords in browser code.
-
-## Firebase connection (initial integration)
-
-This version connects the AP Loomora admin sign-in to Firebase Email/Password Authentication and syncs product records to Cloud Firestore. The authorised admin email is `aploomora@gmail.com`.
-
-### Required Firestore Security Rules
-
-After opening Firebase Console → Firestore Database → Rules, replace the rules with the following and Publish:
+## Firestore Rules
+In Firebase Console → Firestore Database → Rules, use rules that allow public product reads and only the authorised admin email to write products:
 
 ```javascript
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isStoreAdmin() {
-      return request.auth != null
-        && request.auth.token.email == 'aploomora@gmail.com'
-        && request.auth.token.email_verified == true;
-    }
     match /products/{productId} {
       allow read: if true;
-      allow create, update, delete: if isStoreAdmin();
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == "aploomora@gmail.com";
     }
     match /{document=**} {
       allow read, write: if false;
@@ -67,14 +26,22 @@ service cloud.firestore {
 }
 ```
 
-The admin account must have a verified email. If it is not verified, use Firebase Authentication → Users to send a verification email, then verify it before signing in.
+Publish the rules. Do not use open test-mode rules.
 
-### Current limitations
+## Product images
+Firebase Storage currently requests a Blaze billing upgrade in this Firebase project, so this build does not upload files to Firebase Storage.
+To make product photos visible on all devices, configure an image host such as Cloudinary and paste the resulting HTTPS image URL into **Hosted product image URL** when adding/editing a product. The file picker only previews a local image and is not cross-device storage.
 
-- Product text/details sync to Firestore. Existing local demo products remain in browser storage until saved from the admin panel; save each product to sync it.
-- Product images selected in the current admin panel are compressed into browser-local data URLs. They are intentionally not uploaded to Firestore because Firestore is not an image-storage service and documents have size limits. Image hosting (e.g. Cloudinary with a restricted upload preset) must be configured separately before product photos sync across devices.
-- Orders, cart, wishlist and customer reviews are still browser-local and are not yet connected to Firestore.
-- Firebase Storage is not enabled because the current Firebase project shows a Blaze billing requirement. No billing upgrade is performed by this package.
-- Online payments are not integrated. Do not accept live payments until a secure payment backend is implemented.
+## Test
+1. Publish the Firestore rules above.
+2. Upload this folder to the existing GitHub Pages repository, replacing the previous files.
+3. Open the website on desktop and mobile, then hard-refresh.
+4. Sign in to Admin and add/update a test product. The product text should appear on both devices once Firestore save succeeds.
+5. For a cross-device photo test, enter an HTTPS image URL in the hosted image URL field.
 
-Serve the folder through a web server (for example GitHub Pages or a local development server); do not rely on opening `index.html` directly as a `file://` URL for Firebase module imports.
+## Still not production-ready
+- Orders, cart, wishlist and reviews remain browser-local.
+- Customer review submission/verified-purchase flow is not connected.
+- Product image hosting is not configured yet.
+- Razorpay live payment backend, signature verification and webhooks are not implemented.
+- Do not accept live payments until the payment backend is implemented and tested.

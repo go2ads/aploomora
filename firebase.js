@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCq_g_twZek_37QRQXrmP-eFOoAnn3bDrk",
@@ -32,12 +32,21 @@ window.aplFirebase = {
     const snap = await getDocs(collection(db, "products"));
     return snap.docs.map(d => ({ ...d.data(), id: d.id }));
   },
+  // Public read-only live subscription keeps mobile and desktop storefronts in sync.
+  watchProducts(callback, onError) {
+    return onSnapshot(collection(db, "products"), snap => {
+      callback(snap.docs.map(d => ({ ...d.data(), id: d.id })));
+    }, error => {
+      console.error("Firestore product subscription failed:", error);
+      if (onError) onError(error);
+    });
+  },
   async saveProduct(product) {
     const id = String(product.id);
     const data = { ...product, id, updatedAt: new Date().toISOString() };
-    // Base64 data URLs are deliberately not sent to Firestore; image hosting is configured separately.
-    if (typeof data.image === "string" && data.image.startsWith("data:")) delete data.image;
-    if (Array.isArray(data.images)) data.images = data.images.filter(x => typeof x === "string" && !x.startsWith("data:"));
+    // Never store image bytes/base64 in Firestore. Use a hosted HTTPS image URL.
+    if (typeof data.image === "string" && data.image.startsWith("data:")) data.image = "";
+    if (Array.isArray(data.images)) data.images = data.images.filter(x => typeof x === "string" && /^https:\/\//i.test(x));
     await setDoc(doc(db, "products", id), data, { merge: true });
     return data;
   },
