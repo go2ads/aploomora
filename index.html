@@ -1,38 +1,48 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#762b3a">
-  <title>AP Loomora | Premium Gift Hampers</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2874F0">
+<title>AP Loomora | Premium Gift Hampers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#"><span>AP Loomora</span><small>PREMIUM GIFT HAMPERS</small></a>
-  <div class="search"><input id="searchInput" placeholder="Search sarees, colours and gift hampers"><button id="searchBtn" aria-label="Search">⌕</button></div>
-  <nav><button id="accountBtn" class="nav-btn">Account</button><button id="wishlistBtn" class="nav-btn">♡ <span id="wishCount">0</span></button><button id="cartBtn" class="nav-btn">Cart <b id="cartCount">0</b></button></nav>
+<header class="site-header">
+ <div class="header-main">
+  <a class="brand" href="#" data-page="home"><strong>AP Loomora</strong><small>PREMIUM GIFT HAMPERS</small></a>
+  <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+  <label class="searchbox"><input id="searchInput" placeholder="Search for gift hampers"><button id="searchBtn" aria-label="Search">⌕</button></label>
+  <div class="header-actions"><button id="accountBtn">Account</button><button id="wishlistBtn">♡ <span id="wishCount">0</span></button><button id="cartBtn">🛒 Cart <b id="cartCount">0</b></button></div>
+ </div>
+ <nav class="category-nav" id="categoryNav">
+  <a href="#home" data-page="home">Home</a><a href="#listing" data-page="listing" data-category="All">All Hampers</a>
+  <a href="#listing" data-page="listing" data-category="Saree Hampers">Saree Hampers</a><a href="#listing" data-page="listing" data-category="Anniversary">Anniversary</a>
+  <a href="#listing" data-page="listing" data-category="Birthday">Birthday</a><a href="#listing" data-page="listing" data-category="Wedding">Wedding</a><a href="#listing" data-page="listing" data-category="Custom Hampers">Custom Hampers</a>
+ </nav>
 </header>
-<div class="categorybar"><a href="#shop">All Hampers</a><a href="#shop" data-cat="Saree Hampers">Saree Hampers</a><a href="#shop" data-cat="Anniversary">Anniversary</a><a href="#shop" data-cat="Birthday">Birthday</a><a href="#shop" data-cat="Wedding">Wedding</a><a href="#shop" data-cat="Custom Hampers">Custom Hampers</a></div>
-<main>
-  <section class="hero">
-    <div><p class="eyebrow">A LITTLE LUXURY, WRAPPED WITH LOVE</p><h1>Beautifully packed.<br><em>Lovingly gifted.</em></h1><p>Discover premium gift hampers thoughtfully curated for birthdays, weddings, anniversaries and every special moment.</p><a class="cta" href="#shop">Explore collection <span>→</span></a></div>
-    <div class="hero-art"><div class="hero-card"><span>THE LOOMORA EDIT</span><strong>Made to<br>be treasured.</strong><small> Sarees • Gift Hampers • Jewels</small></div></div>
-  </section>
-  <section class="trust-row"><span>✦ Carefully curated collections</span><span>✦ Secure checkout (when enabled)</span><span>✦ Personal gifting touch</span></section>
-  <section id="shop" class="shop-section">
-    <div class="section-heading"><div><p class="eyebrow">FIND YOUR FAVOURITE</p><h2>Shop gift hampers</h2></div><select id="sortSelect"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
-    <div id="categoryChips" class="chips"><button class="chip active" data-cat="All">All Hampers</button><button class="chip" data-cat="Saree Hampers">Saree Hampers</button><button class="chip" data-cat="Anniversary">Anniversary</button><button class="chip" data-cat="Birthday">Birthday</button><button class="chip" data-cat="Wedding">Wedding</button><button class="chip" data-cat="Custom Hampers">Custom Hampers</button></div>
-    <div id="productGrid" class="product-grid"></div>
-  </section>
-  <section class="gift-banner"><div><p class="eyebrow">GIFT SOMETHING BEAUTIFUL</p><h2>A lovely box<br>for every occasion.</h2><p>Thoughtfully arranged gifts, wrapped beautifully and ready to make someone smile.</p><a href="#shop" class="text-link">Explore gift hampers →</a></div><div class="gift-visual">WITH<br>LOVE <span>♡</span></div></section>
+<main id="app">
+<section id="homePage" class="page">
+ <section class="hero-banner"><div class="hero-copy"><span class="eyebrow">A LITTLE LUXURY, WRAPPED WITH LOVE</span><h1>Beautifully packed.<br><em>Lovingly gifted.</em></h1><p>Premium gift hampers thoughtfully curated for birthdays, weddings, anniversaries and every special moment.</p><button class="yellow-btn" data-page="listing">Explore hampers →</button></div><div class="hero-art"><div class="gift-illustration"><span>THE LOOMORA EDIT</span><b>Made to<br>be treasured.</b><small>GIFT HAMPERS · WITH LOVE</small></div></div></section>
+ <div class="service-strip"><span>✓ Thoughtfully curated</span><span>✓ Beautiful gift packaging</span><span>✓ Secure checkout options</span></div>
+ <section class="home-section"><div class="section-title"><div><small>CURATED FOR YOU</small><h2>Shop by occasion</h2></div><button class="link-btn" data-page="listing">View all →</button></div><div class="occasion-grid">
+  <button class="occasion" data-category="Saree Hampers"><span>🎁</span><b>Saree Hampers</b></button><button class="occasion" data-category="Anniversary"><span>♡</span><b>Anniversary</b></button><button class="occasion" data-category="Birthday"><span>🎂</span><b>Birthday</b></button><button class="occasion" data-category="Wedding"><span>💍</span><b>Wedding</b></button><button class="occasion" data-category="Custom Hampers"><span>✦</span><b>Custom Hampers</b></button>
+ </div></section>
+ <section class="home-section"><div class="section-title"><div><small>LOVED BY CUSTOMERS</small><h2>Featured gift hampers</h2></div><button class="link-btn" data-page="listing">See all →</button></div><div id="featuredGrid" class="product-grid"></div></section>
+ <section class="promo-band"><div><small>MAKE THEIR DAY SPECIAL</small><h2>A thoughtful gift says it all.</h2><p>Choose a hamper that feels personal, beautiful and memorable.</p></div><button class="orange-btn" data-page="listing">Find a gift →</button></section>
+</section>
+<section id="listingPage" class="page hidden">
+ <div class="breadcrumb">Home <span>›</span> Gift Hampers</div><div class="listing-head"><div><small>AP LOOMORA COLLECTION</small><h1>Gift Hampers</h1><p id="resultCount">Explore our curated collection</p></div><select id="sortSelect"><option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div>
+ <div class="listing-layout"><aside class="filters"><h3>Filters <button id="clearFilters" class="link-btn">Clear</button></h3><label>Category</label><div id="categoryFilters" class="filter-options"></div><label>Price range</label><div class="price-inputs"><input id="minPrice" type="number" placeholder="Min ₹"><input id="maxPrice" type="number" placeholder="Max ₹"></div><button id="applyFilters" class="blue-btn">Apply filters</button></aside><div><div class="mobile-filter-row"><select id="mobileCategory"><option value="All">All categories</option><option>Saree Hampers</option><option>Anniversary</option><option>Birthday</option><option>Wedding</option><option>Custom Hampers</option></select></div><div id="listingGrid" class="product-grid"></div></div></div>
+</section>
+<section id="productPage" class="page hidden"><div class="breadcrumb"><a href="#home" data-page="home">Home</a> <span>›</span> <a href="#listing" data-page="listing">Gift Hampers</a> <span>›</span> <span id="productCrumb"></span></div><div id="productDetail" class="product-detail"></div></section>
+<section id="cartPage" class="page hidden"><div class="breadcrumb">Home <span>›</span> My Cart</div><h1 class="page-title">My Cart <small id="cartPageCount"></small></h1><div class="cart-layout"><div id="cartItems" class="cart-items"></div><aside id="cartSummary" class="summary-card"></aside></div></section>
+<section id="checkoutPage" class="page hidden"><div class="breadcrumb">Home <span>›</span> Checkout</div><h1 class="page-title">Checkout</h1><div class="checkout-layout"><div class="checkout-main"><div class="step-card"><div class="step-heading"><b>1</b><h3>Delivery address</h3></div><form id="addressForm"><div class="form-grid"><label>Full name<input name="name" required></label><label>Mobile number<input name="phone" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric"></label><label class="full">Email address (optional)<input name="email" type="email"></label><label class="full">House / Street / Area<textarea name="address" required rows="3"></textarea></label><label>City<input name="city" required></label><label>State<input name="state" value="Tamil Nadu" required></label><label>PIN code<input name="pin" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric"></label></div><button class="yellow-btn" type="submit">Save & continue →</button></form></div><div class="step-card"><div class="step-heading"><b>2</b><h3>Order summary</h3></div><div id="checkoutItems"></div></div><div class="step-card"><div class="step-heading"><b>3</b><h3>Payment method</h3></div><div class="payment-options"><label><input type="radio" name="payment" value="online" checked><span><b>Pay Online</b><small>UPI · GPay · PhonePe · Cards via Razorpay</small></span></label><label><input type="radio" name="payment" value="cod"><span><b>Cash on Delivery</b><small>Pay when your order is delivered</small></span></label></div><p class="secure-note">🔒 Your payment will be processed securely. Online payment activates after Razorpay setup.</p><button id="placeOrderBtn" class="orange-btn full-width">Continue to payment / Place COD order</button></div></div><aside id="checkoutTotal" class="summary-card"></aside></div></section>
+<section id="confirmationPage" class="page hidden"><div class="confirmation-card"><div class="success-icon">✓</div><h1 id="confirmationTitle">Order placed!</h1><p id="confirmationText"></p><div id="confirmationDetails"></div><button class="blue-btn" data-page="home">Continue shopping</button></div></section>
+<section id="accountPage" class="page hidden"><div class="account-card"><h1>My Account</h1><p>Sign-in and order history will be enabled when customer authentication is connected.</p><button class="blue-btn" data-page="home">Continue shopping</button></div></section>
+<section id="adminPage" class="page hidden"><div class="admin-head"><div><small>STORE MANAGEMENT</small><h1>Admin Dashboard</h1></div><button id="adminExit" class="outline-btn">Storefront</button></div><div class="admin-login" id="adminLogin"><h3>Admin sign in</h3><p>Demo preview only. Configure secure Firebase Authentication before launch.</p><label>Demo password<input id="adminPassword" type="password" placeholder="Enter demo password"></label><button id="adminLoginBtn" class="blue-btn">Sign in</button></div><div id="adminPanel" class="hidden"><div class="admin-stats" id="adminStats"></div><div class="admin-columns"><form id="productForm" class="step-card"><h3 id="productFormTitle">Add gift hamper</h3><input type="hidden" name="id"><label>Product name<input name="name" required></label><label>Category<select name="category"><option>Saree Hampers</option><option>Anniversary</option><option>Birthday</option><option>Wedding</option><option>Custom Hampers</option></select></label><div class="form-grid"><label>Price (₹)<input name="price" type="number" required></label><label>MRP (₹)<input name="old" type="number"></label></div><label>Image URL<input name="image" placeholder="https://..."></label><label>Short description<textarea name="desc" rows="3"></textarea></label><button class="yellow-btn" type="submit">Save product</button><button type="button" id="resetProductForm" class="outline-btn">Clear form</button></form><div class="step-card"><h3>Manage products</h3><div id="adminProducts"></div></div></div><div class="step-card"><h3>Recent orders</h3><div id="adminOrders"></div></div></div></section>
 </main>
-<footer><div class="footer-brand">AP Loomora</div><p>Premium Gift Hampers</p><div class="footer-links"><a href="#shop">Shop</a><a href="mailto:hello@aploomora.com">Contact</a><a href="#" id="adminLink">Admin</a></div><small>© <span id="year"></span> AP Loomora. All rights reserved.</small></footer>
-
-<div id="overlay" class="overlay hidden"></div>
-<aside id="drawer" class="drawer"><div class="drawer-head"><h3 id="drawerTitle">Your Cart</h3><button id="closeDrawer" class="close">×</button></div><div id="drawerContent"></div></aside>
-<div id="modal" class="modal hidden"><div class="modal-card"><button id="closeModal" class="close">×</button><div id="modalContent"></div></div></div>
+<footer><strong>AP Loomora</strong><p>Premium Gift Hampers · Thoughtfully packed, lovingly gifted.</p><div><a href="#home" data-page="home">Home</a><a href="#listing" data-page="listing">Shop hampers</a><a href="mailto:hello@aploomora.com">Contact</a><a href="#admin" data-page="admin">Admin</a></div><small>© <span id="year"></span> AP Loomora</small></footer>
+<nav class="bottom-nav"><button data-page="home">⌂<small>Home</small></button><button data-page="listing">▦<small>Categories</small></button><button id="bottomCart">🛒<small>Cart</small></button><button data-page="account">♙<small>Account</small></button></nav>
 <div id="toast" class="toast"></div>
 <script src="app.js"></script>
 </body></html>

@@ -1,40 +1,40 @@
-# AP Loomora E-commerce Starter
+# AP Loomora – Flipkart-style gift hamper storefront
 
-A responsive storefront starter with an Amazon/Flipkart-inspired shopping flow and AP Loomora's ivory/maroon brand styling.
+## Included in this build
+- Flipkart-inspired blue header/navigation and white/light-grey storefront surfaces
+- AP Loomora gift hampers only
+- Home page, occasion categories, featured products
+- Product listing with category, price filters and sorting
+- Product detail page
+- Wishlist and cart with quantity controls
+- Buy Now direct checkout and cart checkout
+- Delivery address form
+- Online payment / COD selection UI
+- COD demo order creation
+- Admin demo dashboard: add/edit/delete products and update locally stored order status
+- Responsive layout: 2 product columns on mobile, 5 on desktop
+- Rounded yellow/orange family buttons
 
-## Included
-- Responsive home page, category filters, search and sorting
-- Gift-hamper-only product cards in a two-column grid, with Add to Cart and Buy Now
-- Cart quantity controls and wishlist (saved in browser localStorage)
-- Checkout address form UI
-- Rounded yellow/orange-family buttons
-- No external UI framework required
+## Preview locally
+Extract the ZIP and open `index.html` in a browser. For best results use VS Code Live Server or any static local server.
 
-## Run locally
-Open `index.html` in a browser, or use VS Code Live Server.
+## Demo admin
+Open the Admin link in the footer.
+Demo password: `loomora123`
+This is only a local preview gate, NOT secure authentication.
 
-## Important: before accepting real orders/payments
-This is a front-end starter, not a production-ready payment-enabled store. It currently uses sample products and browser localStorage. It does NOT securely save orders, authenticate customers, verify payments, or provide a real admin panel.
+## Important production requirements
+This project is a front-end demonstration. Data is stored in the current browser's localStorage; it is not shared between devices or customers. It does not yet have a secure live backend, customer accounts, real inventory, real payment processing, webhook verification, email/SMS notifications or shipping integrations.
 
-To launch:
-1. Create a Firebase project.
-2. Configure Firebase Authentication for customer/admin sign-in.
-3. Create Firestore collections for products, orders, customers and inventory. Add strict Firestore security rules.
-4. Use Firebase Storage for product images with authenticated admin-only upload permissions.
-5. Add a trusted server environment (Firebase Cloud Functions or another backend) to create Razorpay orders using secret keys.
-6. Verify Razorpay payment signatures on the server and process signed webhooks before marking an order paid.
-7. Never put Razorpay Key Secret or Firebase service-account credentials in browser JavaScript.
-8. Add shipping, cancellation, refund, privacy, terms and contact information.
-9. Test payment success, failure, duplicate webhook, stock race and refund scenarios in Razorpay test mode before going live.
+Before accepting real customer orders:
+1. Create Firebase project and Firestore database.
+2. Add Firebase Authentication for customers and admin roles.
+3. Move products, inventory, addresses and orders into Firestore with strict security rules.
+4. Upload product images to Firebase Storage with admin-only write permissions.
+5. Build trusted server-side endpoints (e.g. Firebase Cloud Functions) to create Razorpay orders.
+6. Verify Razorpay signatures server-side and validate signed webhooks before marking orders paid.
+7. Enable COD only after you configure shipping, serviceability, COD confirmation and fraud controls.
+8. Add privacy policy, terms, shipping, cancellation, returns/refund and contact pages.
+9. Test in Razorpay test mode before going live.
 
-## Customise sample products
-Edit the gift-hamper `products` array near the top of `app.js`. Add image URLs in each product's `image` property. Use images you own or have permission to use.
-
-## Brand palette
-- Maroon: `#762B3A`
-- Ivory: `#FFFDF9`
-- Rose: `#F3E9E7`
-- Charcoal: `#282323`
-- Add to Cart yellow: `#F6C453`
-- Buy Now orange: `#E99A48`
-- Checkout burnt orange: `#D98235`
+Never put Razorpay Key Secret, service account credentials or admin passwords in browser code.
