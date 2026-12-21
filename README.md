@@ -38,3 +38,43 @@ Before accepting real customer orders:
 9. Test in Razorpay test mode before going live.
 
 Never put Razorpay Key Secret, service account credentials or admin passwords in browser code.
+
+## Firebase connection (initial integration)
+
+This version connects the AP Loomora admin sign-in to Firebase Email/Password Authentication and syncs product records to Cloud Firestore. The authorised admin email is `aploomora@gmail.com`.
+
+### Required Firestore Security Rules
+
+After opening Firebase Console → Firestore Database → Rules, replace the rules with the following and Publish:
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isStoreAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'aploomora@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isStoreAdmin();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+The admin account must have a verified email. If it is not verified, use Firebase Authentication → Users to send a verification email, then verify it before signing in.
+
+### Current limitations
+
+- Product text/details sync to Firestore. Existing local demo products remain in browser storage until saved from the admin panel; save each product to sync it.
+- Product images selected in the current admin panel are compressed into browser-local data URLs. They are intentionally not uploaded to Firestore because Firestore is not an image-storage service and documents have size limits. Image hosting (e.g. Cloudinary with a restricted upload preset) must be configured separately before product photos sync across devices.
+- Orders, cart, wishlist and customer reviews are still browser-local and are not yet connected to Firestore.
+- Firebase Storage is not enabled because the current Firebase project shows a Blaze billing requirement. No billing upgrade is performed by this package.
+- Online payments are not integrated. Do not accept live payments until a secure payment backend is implemented.
+
+Serve the folder through a web server (for example GitHub Pages or a local development server); do not rely on opening `index.html` directly as a `file://` URL for Firebase module imports.
