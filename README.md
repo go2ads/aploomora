@@ -1,47 +1,40 @@
-# AP Loomora – Firebase product sync update
+# AP Loomora – Firebase + Cloudinary Product Images
 
-## What changed in this update
-- Public storefront now subscribes to Firestore products on every device, not only after Admin login.
-- Firestore changes update Home and Product Listing live on desktop and mobile.
-- Admin product form now includes a hosted HTTPS image URL field.
-- Product text/details sync to Firestore.
-- Local gallery file selection remains a local preview only until an image-hosting service is configured. Image bytes are never written into Firestore.
+## Included
+- Firebase Authentication for the authorised admin account.
+- Firestore product sync for public storefront reads and admin product writes.
+- Cloudinary direct unsigned image upload from the Admin product form.
+- Product image HTTPS URL saved into Firestore, so mobile and desktop can load the same image.
+- Existing 4:5 product image styling is retained.
+
+## Cloudinary settings used
+- Cloud name: `vtyxmi6o`
+- Upload preset: `aploomora_products`
+- Upload mode: unsigned
+- Upload folder: `aploomora/products`
+
+These values are configured in `app.js` in:
+`CLOUDINARY_CLOUD_NAME` and `CLOUDINARY_UPLOAD_PRESET`.
+
+## Important Cloudinary security
+Unsigned upload presets are public browser-side settings. In Cloudinary Settings → Upload → Upload presets, keep this preset restricted:
+- Allowed formats: jpg, jpeg, png, webp
+- Maximum file size: 10 MB (the website also checks this)
+- Use a dedicated folder: `aploomora/products`
+Do not put your Cloudinary API Secret in website code or share it.
+
+## Deploy and test
+1. Replace the files in your GitHub Pages repository with the contents of this folder.
+2. Wait for GitHub Pages deployment, then hard-refresh the site on mobile and desktop.
+3. Sign in to Admin using the Firebase admin account.
+4. Add or edit a product, choose a photo, then press Save product.
+5. Wait for the “Product and image saved” confirmation.
+6. Open the storefront on another device. The image should load from the Cloudinary HTTPS URL saved in Firestore.
 
 ## Firestore Rules
-In Firebase Console → Firestore Database → Rules, use rules that allow public product reads and only the authorised admin email to write products:
+The product collection needs public read and authenticated admin write. Use the rules already set in your Firebase console; do not enable public writes or test mode.
 
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /products/{productId} {
-      allow read: if true;
-      allow create, update, delete: if request.auth != null
-        && request.auth.token.email == "aploomora@gmail.com";
-    }
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-```
-
-Publish the rules. Do not use open test-mode rules.
-
-## Product images
-Firebase Storage currently requests a Blaze billing upgrade in this Firebase project, so this build does not upload files to Firebase Storage.
-To make product photos visible on all devices, configure an image host such as Cloudinary and paste the resulting HTTPS image URL into **Hosted product image URL** when adding/editing a product. The file picker only previews a local image and is not cross-device storage.
-
-## Test
-1. Publish the Firestore rules above.
-2. Upload this folder to the existing GitHub Pages repository, replacing the previous files.
-3. Open the website on desktop and mobile, then hard-refresh.
-4. Sign in to Admin and add/update a test product. The product text should appear on both devices once Firestore save succeeds.
-5. For a cross-device photo test, enter an HTTPS image URL in the hosted image URL field.
-
-## Still not production-ready
-- Orders, cart, wishlist and reviews remain browser-local.
-- Customer review submission/verified-purchase flow is not connected.
-- Product image hosting is not configured yet.
-- Razorpay live payment backend, signature verification and webhooks are not implemented.
-- Do not accept live payments until the payment backend is implemented and tested.
+## Notes
+- Existing products that were saved before Cloudinary integration may have no hosted image URL. Edit each such product, choose its photo again, and save it to upload the image.
+- Product image uploads require internet access and a valid Cloudinary unsigned preset.
+- Orders, cart, customer review submission, and Razorpay live payment are not included in this update.

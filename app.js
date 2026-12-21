@@ -44,8 +44,62 @@ $("#applyFilters").onclick=()=>{filteredMin=$("#minPrice").value;filteredMax=$("
 $("#clearFilters").onclick=()=>{activeCategory="All";filteredMin=filteredMax="";$("#minPrice").value=$("#maxPrice").value="";$("#searchInput").value="";renderListing()};
 $("#addressForm").onsubmit=e=>{e.preventDefault();toast("Address saved. Choose payment method below.")};
 $("#placeOrderBtn").onclick=placeOrder;
-$("#productImageFile").addEventListener("change",async e=>{let file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Please choose an image file");return}try{let data=await compressImage(file);$("#productForm").elements.image.value=data;showImagePreview(data)}catch{toast("Could not read this image")}});
-$("#productForm").onsubmit=async e=>{e.preventDefault();let f=e.target,fd=new FormData(f),p=Object.fromEntries(fd.entries());p.id=p.id?+p.id:Math.max(0,...products.map(x=>Number(x.id)||0))+1;p.price=+p.price;p.old=+p.old||p.price;let previous=products.find(x=>String(x.id)===String(p.id));const hosted=(p.imageUrl||"").trim();if(hosted&&!/^https:\/\//i.test(hosted)){toast("Image URL must start with https://");return}if(hosted)p.image=hosted;else if(!p.image&&previous)p.image=previous.image||"";delete p.imageUrl;let i=products.findIndex(x=>String(x.id)===String(p.id));if(i>=0)products[i]=p;else products.unshift(p);saveAll();try{if(window.aplFirebase){await window.aplFirebase.saveProduct(p);toast(hosted?"Product and image URL synced to Firebase":(String(p.image||"").startsWith("data:")?"Product saved. Photo is only on this device; add hosted image URL for desktop sync.":"Product saved to Firebase"))}else toast("Saved on this device only")}catch(err){toast("Saved on this device; Firebase: "+err.message)}resetProduct();renderAdmin()};
+const CLOUDINARY_CLOUD_NAME = "vtyxmi6o";
+const CLOUDINARY_UPLOAD_PRESET = "aploomora_products";
+async function uploadProductImageToCloudinary(file){
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  form.append("folder", "aploomora/products");
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`, { method: "POST", body: form });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok || !result.secure_url) throw new Error(result.error?.message || "Cloudinary image upload failed");
+  return result.secure_url;
+}
+$("#productImageFile").addEventListener("change",e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){toast("Please choose an image file");e.target.value="";return}
+  if(file.size>10*1024*1024){toast("Image must be 10 MB or smaller");e.target.value="";return}
+  const previewUrl=URL.createObjectURL(file);
+  showImagePreview(previewUrl);
+});
+$("#productForm").onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target,fd=new FormData(f),p=Object.fromEntries(fd.entries());
+  const submitButton=f.querySelector('button[type="submit"]');
+  const imageFile=$("#productImageFile").files[0];
+  p.id=p.id?+p.id:Math.max(0,...products.map(x=>Number(x.id)||0))+1;
+  p.price=+p.price;p.old=+p.old||p.price;
+  const previous=products.find(x=>String(x.id)===String(p.id));
+  const hosted=(p.imageUrl||"").trim();
+  if(hosted&&!/^https:\/\//i.test(hosted)){toast("Image URL must start with https://");return}
+  if(submitButton){submitButton.disabled=true;submitButton.textContent=imageFile?"Uploading image…":"Saving…"}
+  try{
+    if(imageFile){
+      toast("Uploading product image…");
+      p.image=await uploadProductImageToCloudinary(imageFile);
+    } else if(hosted) {
+      p.image=hosted;
+    } else if(previous) {
+      p.image=previous.image||"";
+    } else {
+      p.image="";
+    }
+    delete p.imageUrl;
+    const i=products.findIndex(x=>String(x.id)===String(p.id));
+    if(i>=0)products[i]=p;else products.unshift(p);
+    saveAll();
+    if(window.aplFirebase) await window.aplFirebase.saveProduct(p);
+    toast("Product and image saved. It will appear on mobile and desktop.");
+    resetProduct();
+    renderHome();renderListing();renderAdmin();
+  }catch(err){
+    toast("Save failed: "+(err.message||"Please try again"));
+  }finally{
+    if(submitButton){submitButton.disabled=false;submitButton.textContent="Save product"}
+  }
+};
 $("#adminLink")?.addEventListener("click",()=>showPage("admin"));
 async function adminSignIn(){let email=$("#adminEmail").value.trim(),password=$("#adminPassword").value;if(!email||!password){toast("Enter admin email and password");return}try{await window.aplFirebase.signIn(email,password);renderAdmin();toast("Admin signed in securely")}catch(err){toast(err.message||"Sign-in failed")}}
 function attachFirebaseAuth(){if(!window.aplFirebase||window.aplFirebaseAttached)return;window.aplFirebaseAttached=true;
