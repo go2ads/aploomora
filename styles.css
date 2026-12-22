@@ -35,3 +35,7 @@
 .my-order-product small{color:#666}
 .admin-status-select{max-width:190px;padding:10px;border:1px solid #ddd;border-radius:10px;background:white;color:#333}
 @media(max-width:600px){.my-order-row{align-items:flex-start;flex-wrap:wrap}.my-order-row>span:last-child{margin-left:78px}.admin-status-select{max-width:100%;width:100%}}
+
+/* Legal and policy pages */
+.policy-page{max-width:900px;margin:0 auto;padding-bottom:35px}.policy-card{background:#fff;border:1px solid #eee;border-radius:14px;padding:clamp(20px,4vw,42px);box-shadow:0 8px 28px #00000008}.policy-card>small{color:#B86F72;font-weight:700;letter-spacing:1.5px}.policy-card h1{font:700 clamp(27px,4vw,36px) 'Playfair Display',serif;margin:10px 0 14px}.policy-card h2{font-size:16px;margin:25px 0 8px;color:#443638}.policy-card p{font-size:13px;line-height:1.8;color:#626262}.policy-card a{color:#9c555b;text-decoration:underline}.policy-card strong{color:#444}.policy-page .breadcrumb a{color:#9c555b}
+footer>div{display:flex;justify-content:center;gap:15px;flex-wrap:wrap}
