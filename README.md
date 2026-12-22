@@ -38,3 +38,10 @@ The product collection needs public read and authenticated admin write. Use the 
 - Existing products that were saved before Cloudinary integration may have no hosted image URL. Edit each such product, choose its photo again, and save it to upload the image.
 - Product image uploads require internet access and a valid Cloudinary unsigned preset.
 - Orders, cart, customer review submission, and Razorpay live payment are not included in this update.
+
+## Multiple product image gallery
+- Admin can select up to 5 product photos at once.
+- The first selected photo is the main product-list image; all selected URLs are saved in Firestore as `images`.
+- Product details page uses the saved gallery for thumbnails and image switching.
+- When editing a product without selecting new files, its existing gallery is preserved. Selecting new files replaces the existing gallery.
+- Each image must be an image file no larger than 10 MB.

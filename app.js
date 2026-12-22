@@ -31,11 +31,11 @@ function renderCheckout(){let items=buyNowMode&&selectedProduct?[{id:selectedPro
 function placeOrder(){let form=$("#addressForm");if(!form.reportValidity())return;let fd=new FormData(form);checkoutAddress=Object.fromEntries(fd.entries());let method=$('input[name="payment"]:checked').value;let items=buyNowMode?[{id:selectedProduct,qty:1}]:cart;if(!items.length){toast("Your cart is empty");return}if(method==="online"){toast("Razorpay needs secure backend setup before live payments");return}let order={id:"APL"+Date.now().toString().slice(-8),items:items.map(x=>({...x})),address:checkoutAddress,total:items.reduce((n,x)=>n+products.find(p=>p.id===x.id).price*x.qty,0),method:"Cash on Delivery",status:"Order placed",created:new Date().toLocaleString()};orders.unshift(order);if(!buyNowMode)cart=[];saveAll();$("#confirmationTitle").textContent="Order placed successfully!";$("#confirmationText").textContent="Your Cash on Delivery order has been recorded in this browser preview.";$("#confirmationDetails").innerHTML=`<b>Order ID: ${order.id}</b><p>Payment: Cash on Delivery</p><p>Total: ${money(order.total)}</p><p>Deliver to: ${esc(order.address.name)}, ${esc(order.address.city)} – ${esc(order.address.pin)}</p>`;showPage("confirmation")}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderAdmin(){let ok=!!window.aplFirebase?.auth?.currentUser && (window.aplFirebase.auth.currentUser.email||"").toLowerCase()==="aploomora@gmail.com";$("#adminLogin").classList.toggle("hidden",ok);$("#adminPanel").classList.toggle("hidden",!ok);if(!ok)return;$("#adminStats").innerHTML=`<div class="stat">Products<b>${products.length}</b></div><div class="stat">Orders<b>${orders.length}</b></div><div class="stat">COD orders<b>${orders.filter(x=>x.method==="Cash on Delivery").length}</b></div>`;$("#adminProducts").innerHTML=products.map(p=>`<div class="admin-product"><span>${esc(p.name)}<br><b>${money(p.price)}</b></span><span><button data-edit="${p.id}">Edit</button><button data-delete="${p.id}">Delete</button></span></div>`).join("");$("#adminOrders").innerHTML=orders.length?orders.map(o=>`<div class="admin-product"><span><b>${o.id}</b> · ${esc(o.address.name)}<br>${money(o.total)} · ${esc(o.method)} · ${esc(o.status)}</span><button data-status="${o.id}">Update status</button></div>`).join(""):"No orders in this browser preview."}
-function resetProduct(){let f=$("#productForm");f.reset();f.elements.id.value="";$("#productFormTitle").textContent="Add gift hamper";$("#productImagePreview").innerHTML="<span>Product photo preview</span>"}
-function showImagePreview(src){$("#productImagePreview").innerHTML=src?`<img src="${esc(src)}" alt="Product photo preview">`:"<span>Product photo preview</span>"}
+function resetProduct(){let f=$("#productForm");f.reset();f.elements.id.value="";$("#productFormTitle").textContent="Add gift hamper";$("#productImagePreview").innerHTML="<span>Product photo preview</span>";$("#productImageFile").value=""}
+function showImagePreview(src){const urls=Array.isArray(src)?src:(src?[src]:[]);$("#productImagePreview").innerHTML=urls.length?urls.map((u,i)=>`<div class="upload-thumb"><img src="${esc(u)}" alt="Product photo ${i+1}"><small>${i===0?'Main image':`Image ${i+1}`}</small></div>`).join(""):'<span>Product photo preview</span>';}
 function compressImage(file){return new Promise((resolve,reject)=>{let reader=new FileReader();reader.onerror=reject;reader.onload=()=>{let img=new Image();img.onerror=reject;img.onload=()=>{let scale=Math.min(1,1000/Math.max(img.width,img.height)),canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.76))};img.src=reader.result};reader.readAsDataURL(file)})}
 function goCategory(c){activeCategory=c;showPage("listing")}
-document.addEventListener("click",e=>{let b=e.target.closest("button,[data-page],[data-product]");if(!b)return;if(b.dataset.page){e.preventDefault();showPage(b.dataset.page);return}if(b.dataset.category){goCategory(b.dataset.category);return}if(b.dataset.product){renderProduct(+b.dataset.product);showPage("product");return}if(b.dataset.openReviews){let rp=products.find(x=>x.id===+b.dataset.openReviews);if(rp){if(selectedProduct!==rp.id){renderProduct(rp.id);showPage("product")}renderReviews(rp)}return}if(b.id==="closeReviews"){ $("#reviewsSection").classList.add("hidden");return}if(b.dataset.gallery!==undefined){let p=products.find(x=>x.id===selectedProduct);let imgs=[...(Array.isArray(p?.images)?p.images:[]),p?.image].filter((v,i,a)=>v&&a.indexOf(v)===i);let src=imgs[+b.dataset.gallery];if(src){$("#detailMainImage").src=src;$("#openProductImage").dataset.zoom=src;$$(".thumb").forEach((t,i)=>t.classList.toggle("active",i===+b.dataset.gallery))}return}if(b.dataset.zoom){$("#lightboxImage").src=b.dataset.zoom;$("#imageLightbox").classList.remove("hidden");return}if(b.id==="closeLightbox"||b.id==="imageLightbox"){ $("#imageLightbox").classList.add("hidden");return}if(b.dataset.add){addCart(+b.dataset.add);return}if(b.dataset.buy){selectedProduct=+b.dataset.buy;beginCheckout(true);return}if(b.dataset.wish){let id=+b.dataset.wish;wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];saveAll();renderHome();renderListing();toast("Wishlist updated");return}if(b.id==="cartBtn"||b.id==="bottomCart"){showPage("cart");return}if(b.id==="accountBtn"){showPage("account");return}if(b.id==="wishlistBtn"){activeCategory="All";showPage("listing");toast(wishlist.length?wishlist.length+" saved item(s)":"Your wishlist is empty");return}if(b.id==="searchBtn"){activeCategory="All";showPage("listing");return}if(b.id==="cartCheckout"){beginCheckout(false);return}if(b.dataset.qty){let x=cart.find(y=>y.id===+b.dataset.qty);x.qty+=+b.dataset.delta;if(x.qty<=0)cart=cart.filter(y=>y.id!==x.id);saveAll();renderCart();return}if(b.dataset.remove){cart=cart.filter(x=>x.id!==+b.dataset.remove);saveAll();renderCart();return}if(b.id==="placeOrderBtn"){placeOrder();return}if(b.id==="adminExit"){window.aplFirebase?.signOut().finally(()=>showPage("home"));return}if(b.id==="adminLoginBtn"){adminSignIn();return}if(b.id==="resetProductForm"){resetProduct();return}if(b.dataset.edit){let p=products.find(x=>x.id===+b.dataset.edit),f=$("#productForm");Object.entries(p).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v});if(f.elements.imageUrl)f.elements.imageUrl.value=(p.image||"").startsWith("http")?p.image:"";showImagePreview(p.image);$("#productFormTitle").textContent="Edit gift hamper";window.scrollTo({top:0,behavior:"smooth"});return}if(b.dataset.delete){if(confirm("Delete this product?")){let id=+b.dataset.delete;products=products.filter(x=>x.id!==id);saveAll();window.aplFirebase?.deleteProduct(id).then(()=>toast("Product deleted from cloud")).catch(err=>toast("Cloud delete failed: "+err.message));renderAdmin()}return}if(b.dataset.status){let o=orders.find(x=>x.id===b.dataset.status);o.status=prompt("Enter new order status",o.status)||o.status;saveAll();renderAdmin();return}});
+document.addEventListener("click",e=>{let b=e.target.closest("button,[data-page],[data-product]");if(!b)return;if(b.dataset.page){e.preventDefault();showPage(b.dataset.page);return}if(b.dataset.category){goCategory(b.dataset.category);return}if(b.dataset.product){renderProduct(+b.dataset.product);showPage("product");return}if(b.dataset.openReviews){let rp=products.find(x=>x.id===+b.dataset.openReviews);if(rp){if(selectedProduct!==rp.id){renderProduct(rp.id);showPage("product")}renderReviews(rp)}return}if(b.id==="closeReviews"){ $("#reviewsSection").classList.add("hidden");return}if(b.dataset.gallery!==undefined){let p=products.find(x=>x.id===selectedProduct);let imgs=[...(Array.isArray(p?.images)?p.images:[]),p?.image].filter((v,i,a)=>v&&a.indexOf(v)===i);let src=imgs[+b.dataset.gallery];if(src){$("#detailMainImage").src=src;$("#openProductImage").dataset.zoom=src;$$(".thumb").forEach((t,i)=>t.classList.toggle("active",i===+b.dataset.gallery))}return}if(b.dataset.zoom){$("#lightboxImage").src=b.dataset.zoom;$("#imageLightbox").classList.remove("hidden");return}if(b.id==="closeLightbox"||b.id==="imageLightbox"){ $("#imageLightbox").classList.add("hidden");return}if(b.dataset.add){addCart(+b.dataset.add);return}if(b.dataset.buy){selectedProduct=+b.dataset.buy;beginCheckout(true);return}if(b.dataset.wish){let id=+b.dataset.wish;wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id):[...wishlist,id];saveAll();renderHome();renderListing();toast("Wishlist updated");return}if(b.id==="cartBtn"||b.id==="bottomCart"){showPage("cart");return}if(b.id==="accountBtn"){showPage("account");return}if(b.id==="wishlistBtn"){activeCategory="All";showPage("listing");toast(wishlist.length?wishlist.length+" saved item(s)":"Your wishlist is empty");return}if(b.id==="searchBtn"){activeCategory="All";showPage("listing");return}if(b.id==="cartCheckout"){beginCheckout(false);return}if(b.dataset.qty){let x=cart.find(y=>y.id===+b.dataset.qty);x.qty+=+b.dataset.delta;if(x.qty<=0)cart=cart.filter(y=>y.id!==x.id);saveAll();renderCart();return}if(b.dataset.remove){cart=cart.filter(x=>x.id!==+b.dataset.remove);saveAll();renderCart();return}if(b.id==="placeOrderBtn"){placeOrder();return}if(b.id==="adminExit"){window.aplFirebase?.signOut().finally(()=>showPage("home"));return}if(b.id==="adminLoginBtn"){adminSignIn();return}if(b.id==="resetProductForm"){resetProduct();return}if(b.dataset.edit){let p=products.find(x=>x.id===+b.dataset.edit),f=$("#productForm");Object.entries(p).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v});if(f.elements.imageUrl)f.elements.imageUrl.value=(p.image||"").startsWith("http")?p.image:"";showImagePreview((Array.isArray(p.images)&&p.images.length)?p.images:p.image);$("#productImageFile").value="";$("#productFormTitle").textContent="Edit gift hamper";window.scrollTo({top:0,behavior:"smooth"});return}if(b.dataset.delete){if(confirm("Delete this product?")){let id=+b.dataset.delete;products=products.filter(x=>x.id!==id);saveAll();window.aplFirebase?.deleteProduct(id).then(()=>toast("Product deleted from cloud")).catch(err=>toast("Cloud delete failed: "+err.message));renderAdmin()}return}if(b.dataset.status){let o=orders.find(x=>x.id===b.dataset.status);o.status=prompt("Enter new order status",o.status)||o.status;saveAll();renderAdmin();return}});
 $("#searchBtn").onclick=()=>{activeCategory="All";showPage("listing")};$("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#searchBtn").click()});
 $("#sortSelect").onchange=renderListing;$("#mobileCategory").onchange=e=>{activeCategory=e.target.value;renderListing()};
 $("#categoryFilters").innerHTML=["All","Saree Hampers","Anniversary","Birthday","Wedding","Custom Hampers"].map(c=>`<label><input type="radio" name="categoryFilter" value="${c}" ${c==="All"?"checked":""}> ${c}</label>`).join("");
@@ -57,33 +57,42 @@ async function uploadProductImageToCloudinary(file){
   return result.secure_url;
 }
 $("#productImageFile").addEventListener("change",e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  if(!file.type.startsWith("image/")){toast("Please choose an image file");e.target.value="";return}
-  if(file.size>10*1024*1024){toast("Image must be 10 MB or smaller");e.target.value="";return}
-  const previewUrl=URL.createObjectURL(file);
-  showImagePreview(previewUrl);
+  const files=[...e.target.files];
+  if(!files.length)return;
+  if(files.length>5){toast("Choose up to 5 product photos");e.target.value="";return}
+  const invalid=files.find(file=>!file.type.startsWith("image/")||file.size>10*1024*1024);
+  if(invalid){toast(!invalid.type.startsWith("image/")?"Please choose image files only":"Each image must be 10 MB or smaller");e.target.value="";return}
+  showImagePreview(files.map(file=>URL.createObjectURL(file)));
 });
 $("#productForm").onsubmit=async e=>{
   e.preventDefault();
   const f=e.target,fd=new FormData(f),p=Object.fromEntries(fd.entries());
   const submitButton=f.querySelector('button[type="submit"]');
-  const imageFile=$("#productImageFile").files[0];
+  const imageFiles=[...$("#productImageFile").files];
   p.id=p.id?+p.id:Math.max(0,...products.map(x=>Number(x.id)||0))+1;
   p.price=+p.price;p.old=+p.old||p.price;
   const previous=products.find(x=>String(x.id)===String(p.id));
   const hosted=(p.imageUrl||"").trim();
   if(hosted&&!/^https:\/\//i.test(hosted)){toast("Image URL must start with https://");return}
-  if(submitButton){submitButton.disabled=true;submitButton.textContent=imageFile?"Uploading image…":"Saving…"}
+  if(submitButton){submitButton.disabled=true;submitButton.textContent=imageFiles.length?`Uploading ${imageFiles.length} image(s)…`:"Saving…"}
   try{
-    if(imageFile){
-      toast("Uploading product image…");
-      p.image=await uploadProductImageToCloudinary(imageFile);
+    if(imageFiles.length){
+      toast(`Uploading ${imageFiles.length} product image(s)…`);
+      const uploaded=[];
+      for(let i=0;i<imageFiles.length;i++){
+        if(submitButton)submitButton.textContent=`Uploading image ${i+1}/${imageFiles.length}…`;
+        uploaded.push(await uploadProductImageToCloudinary(imageFiles[i]));
+      }
+      p.images=uploaded;
+      p.image=uploaded[0];
     } else if(hosted) {
       p.image=hosted;
+      p.images=[hosted];
     } else if(previous) {
-      p.image=previous.image||"";
+      p.images=Array.isArray(previous.images)&&previous.images.length?previous.images:(previous.image?[previous.image]:[]);
+      p.image=p.images[0]||previous.image||"";
     } else {
+      p.images=[];
       p.image="";
     }
     delete p.imageUrl;
@@ -91,7 +100,7 @@ $("#productForm").onsubmit=async e=>{
     if(i>=0)products[i]=p;else products.unshift(p);
     saveAll();
     if(window.aplFirebase) await window.aplFirebase.saveProduct(p);
-    toast("Product and image saved. It will appear on mobile and desktop.");
+    toast(`Product saved with ${p.images.length} image(s).`);
     resetProduct();
     renderHome();renderListing();renderAdmin();
   }catch(err){
