@@ -104,3 +104,25 @@ match /orderTracking/{orderId} {
 ```
 
 The app writes the private order first and then its public tracking summary. If the tracking summary write is denied, the checkout may show an error even though the private order was already created; check Firestore before retrying to avoid duplicate orders. This client-side guest order flow is still a starter implementation: before public launch, move order creation and tracking-summary creation to a trusted backend and add anti-abuse/rate-limit controls.
+
+
+## Customer accounts and My Orders (new update)
+- Customers can create an account with email/password (password minimum 6 characters) or sign in.
+- Checkout requires a signed-in customer for new orders.
+- New orders include `customerUid` and `customerEmail`.
+- My Orders lists only orders whose `customerUid` matches the signed-in Firebase user.
+- Selecting an order shows item images, names, quantities, prices, delivery address, total and status timeline.
+- Admin dashboard now has a status dropdown for each order; status updates are synced to both `orders` and `orderTracking`.
+
+### Required Firestore Rules update
+Before deploying this version, replace the current Firestore Rules with the complete contents of `FIRESTORE_RULES_CUSTOMER_ORDERS.txt`. This allows each signed-in customer to read only their own order documents and keeps admin access. Existing guest orders created before this update have no `customerUid` and will remain visible to admin only; they cannot automatically appear in a customer's My Orders.
+
+### Deployment
+1. Replace the website files in your GitHub repository with the files in this folder.
+2. In Firebase Console → Authentication → Sign-in method, enable **Email/Password**.
+3. In Firestore → Rules, replace the current rules with `FIRESTORE_RULES_CUSTOMER_ORDERS.txt`, then Publish.
+4. Deploy the updated site.
+5. Test by creating a customer account, placing a test COD order while signed in, then open My Orders.
+6. Sign in as admin in the admin page and change the order status from the dropdown.
+
+Note: The client-side order creation is suitable for controlled testing only. For public production use, move order creation and validation to a trusted backend to prevent forged order totals and abusive submissions. Do not publish the rules until you are ready to deploy this matching code.

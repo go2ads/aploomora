@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot, addDoc, query, orderBy, limit, updateDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot, addDoc, query, orderBy, limit, updateDoc, serverTimestamp, getDoc, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCq_g_twZek_37QRQXrmP-eFOoAnn3bDrk",
@@ -27,6 +27,8 @@ window.aplFirebase = {
     }
     return result.user;
   },
+  async registerCustomer(email, password) { return (await createUserWithEmailAndPassword(auth, email, password)).user; },
+  async loginCustomer(email, password) { return (await signInWithEmailAndPassword(auth, email, password)).user; },
   async signOut() { return signOut(auth); },
   async loadProducts() {
     const snap = await getDocs(collection(db, "products"));
@@ -52,7 +54,8 @@ window.aplFirebase = {
   },
   async deleteProduct(id) { await deleteDoc(doc(db, "products", String(id))); },
   async createOrder(order) {
-    const payload = { ...order, createdAt: serverTimestamp(), status: "Order placed" };
+    if (!auth.currentUser) throw new Error("Please login before placing your order.");
+    const payload = { ...order, customerUid: auth.currentUser.uid, customerEmail: auth.currentUser.email || "", createdAt: serverTimestamp(), status: "Order placed" };
     const ref = await addDoc(collection(db, "orders"), payload);
     // Public tracking document contains no customer name, phone or address.
     await setDoc(doc(db, "orderTracking", ref.id), {
@@ -63,6 +66,23 @@ window.aplFirebase = {
       updatedAt: serverTimestamp()
     });
     return ref.id;
+  },
+  async loadCustomerOrders() {
+    if (!auth.currentUser) throw new Error("Please login first.");
+    const q = query(collection(db, "orders"), where("customerUid", "==", auth.currentUser.uid), orderBy("createdAt", "desc"), limit(100));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ ...d.data(), id: d.id }));
+  },
+  async getCustomerOrder(id) {
+    if (!auth.currentUser) throw new Error("Please login first.");
+    const snap = await getDoc(doc(db, "orders", String(id)));
+    if (!snap.exists() || snap.data().customerUid !== auth.currentUser.uid) return null;
+    return { ...snap.data(), id: snap.id };
+  },
+  watchCustomerOrders(callback, onError) {
+    if (!auth.currentUser) throw new Error("Please login first.");
+    const q = query(collection(db, "orders"), where("customerUid", "==", auth.currentUser.uid), orderBy("createdAt", "desc"), limit(100));
+    return onSnapshot(q, snap => callback(snap.docs.map(d => ({ ...d.data(), id: d.id }))), onError);
   },
   watchOrders(callback, onError) {
     const q = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(100));
