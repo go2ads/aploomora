@@ -45,3 +45,34 @@ The product collection needs public read and authenticated admin write. Use the 
 - Product details page uses the saved gallery for thumbnails and image switching.
 - When editing a product without selecting new files, its existing gallery is preserved. Selecting new files replaces the existing gallery.
 - Each image must be an image file no larger than 10 MB.
+
+## COD order flow (test deployment)
+- Checkout validates the required delivery address and phone/PIN formats in the browser.
+- COD orders are written to Firestore `orders` and shown in the authorised Admin dashboard via a live listener.
+- Admin can update the order status; status updates are written to Firestore.
+- Online payment remains disabled until Razorpay is integrated with a trusted server-side order creation and signature verification flow.
+
+### Firestore rules addition for COD orders
+Keep the existing `products` rules and add this `orders` match inside the same `match /databases/{database}/documents` block. It permits guest COD order creation but keeps customer addresses and order details readable only by the authorised admin. This is a starter rule set for controlled testing, not full production anti-spam/fraud protection; before public launch, move order creation and price/stock validation to a trusted backend (Cloud Functions or your own server), and add rate limiting / abuse controls.
+
+```javascript
+match /orders/{orderId} {
+  allow create: if request.resource.data.keys().hasOnly([
+      'items', 'address', 'total', 'method', 'status', 'created', 'createdAt'
+    ])
+    && request.resource.data.method == 'Cash on Delivery'
+    && request.resource.data.status == 'Order placed'
+    && request.resource.data.total is number
+    && request.resource.data.total > 0
+    && request.resource.data.items is list
+    && request.resource.data.items.size() > 0
+    && request.resource.data.address is map
+    && request.resource.data.address.keys().hasOnly([
+      'name', 'phone', 'email', 'address', 'city', 'state', 'pin'
+    ]);
+  allow read, update, delete: if request.auth != null
+    && request.auth.token.email == 'aploomora@gmail.com';
+}
+```
+
+Do not replace the whole Rules page with only this block. Merge it with the existing `products` match. Test with one low-value COD order first. Customer personal details must not be made publicly readable.

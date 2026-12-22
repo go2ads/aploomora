@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot, addDoc, query, orderBy, limit, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCq_g_twZek_37QRQXrmP-eFOoAnn3bDrk",
@@ -50,7 +50,19 @@ window.aplFirebase = {
     await setDoc(doc(db, "products", id), data, { merge: true });
     return data;
   },
-  async deleteProduct(id) { await deleteDoc(doc(db, "products", String(id))); }
+  async deleteProduct(id) { await deleteDoc(doc(db, "products", String(id))); },
+  async createOrder(order) {
+    const payload = { ...order, createdAt: serverTimestamp(), status: "Order placed" };
+    const ref = await addDoc(collection(db, "orders"), payload);
+    return ref.id;
+  },
+  watchOrders(callback, onError) {
+    const q = query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(100));
+    return onSnapshot(q, snap => callback(snap.docs.map(d => ({ ...d.data(), id: d.id }))), onError);
+  },
+  async updateOrderStatus(id, status) {
+    await updateDoc(doc(db, "orders", String(id)), { status, updatedAt: serverTimestamp() });
+  }
 };
 
 window.dispatchEvent(new Event("apl-firebase-ready"));
