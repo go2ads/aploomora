@@ -76,3 +76,31 @@ match /orders/{orderId} {
 ```
 
 Do not replace the whole Rules page with only this block. Merge it with the existing `products` match. Test with one low-value COD order first. Customer personal details must not be made publicly readable.
+
+### Customer order tracking (new)
+The storefront now includes a **Track Order** page. It reads only a separate `orderTracking/{orderId}` document. This public tracking document contains the order status, total and item count only; it does not contain the customer's name, phone number, email or delivery address. The full `orders/{orderId}` document remains admin-only.
+
+Add this match inside the same `match /databases/{database}/documents` block, alongside `products` and `orders`:
+
+```javascript
+match /orderTracking/{orderId} {
+  allow get: if true;
+  allow list: if false;
+  allow create: if request.resource.data.keys().hasOnly([
+      'status', 'total', 'itemCount', 'createdAt', 'updatedAt'
+    ])
+    && request.resource.data.status == 'Order Placed'
+    && request.resource.data.total is number
+    && request.resource.data.itemCount is int;
+  allow update: if request.auth != null
+    && request.auth.token.email == 'aploomora@gmail.com'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+    && request.resource.data.status in [
+      'Order Placed', 'Order Confirmed', 'Processing', 'Packed', 'Shipped', 'Delivered'
+    ];
+  allow delete: if request.auth != null
+    && request.auth.token.email == 'aploomora@gmail.com';
+}
+```
+
+The app writes the private order first and then its public tracking summary. If the tracking summary write is denied, the checkout may show an error even though the private order was already created; check Firestore before retrying to avoid duplicate orders. This client-side guest order flow is still a starter implementation: before public launch, move order creation and tracking-summary creation to a trusted backend and add anti-abuse/rate-limit controls.

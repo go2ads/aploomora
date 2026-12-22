@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot, addDoc, query, orderBy, limit, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, onSnapshot, addDoc, query, orderBy, limit, updateDoc, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCq_g_twZek_37QRQXrmP-eFOoAnn3bDrk",
@@ -54,6 +54,14 @@ window.aplFirebase = {
   async createOrder(order) {
     const payload = { ...order, createdAt: serverTimestamp(), status: "Order placed" };
     const ref = await addDoc(collection(db, "orders"), payload);
+    // Public tracking document contains no customer name, phone or address.
+    await setDoc(doc(db, "orderTracking", ref.id), {
+      status: "Order Placed",
+      total: Number(order.total) || 0,
+      itemCount: Array.isArray(order.items) ? order.items.reduce((n, item) => n + (Number(item.quantity) || 0), 0) : 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
     return ref.id;
   },
   watchOrders(callback, onError) {
@@ -61,7 +69,14 @@ window.aplFirebase = {
     return onSnapshot(q, snap => callback(snap.docs.map(d => ({ ...d.data(), id: d.id }))), onError);
   },
   async updateOrderStatus(id, status) {
+    const allowed = ["Order Placed", "Order Confirmed", "Processing", "Packed", "Shipped", "Delivered"];
+    if (!allowed.includes(status)) throw new Error("Choose one of the available order statuses.");
     await updateDoc(doc(db, "orders", String(id)), { status, updatedAt: serverTimestamp() });
+    await updateDoc(doc(db, "orderTracking", String(id)), { status, updatedAt: serverTimestamp() });
+  },
+  async getOrderTracking(id) {
+    const snap = await getDoc(doc(db, "orderTracking", String(id).trim()));
+    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
   }
 };
 
