@@ -126,3 +126,12 @@ Before deploying this version, replace the current Firestore Rules with the comp
 6. Sign in as admin in the admin page and change the order status from the dropdown.
 
 Note: The client-side order creation is suitable for controlled testing only. For public production use, move order creation and validation to a trusted backend to prevent forged order totals and abusive submissions. Do not publish the rules until you are ready to deploy this matching code.
+
+
+## Refreshed storefront navigation (December 2026)
+- Ivory home header with AP Loomora brand artwork; the brand row collapses when the visitor scrolls down.
+- Search and occasion category navigation remain available on customer pages.
+- Mobile bottom navigation: Home, Wishlist, Cart, Account. Category and product detail pages retain the bottom navigation; search-result views hide it.
+- Account hub links to My Orders, Shop Hampers, Track Order, contact, policies and Admin.
+- Typography uses Inter throughout; logo pink is limited to the supplied brand artwork.
+- `assets/ap-loomora-logo.png` is the header brand artwork.
