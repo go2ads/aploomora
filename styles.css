@@ -56,3 +56,63 @@ main{padding:14px 18px 78px}.hero-banner{border-radius:0;min-height:300px;backgr
 @media(min-width:651px){.bottom-nav{display:none}}
 .count-badge.zero-count{display:none}
 .home-hero-product{width:100%;height:100%;min-height:240px;display:grid;place-items:center;position:relative;overflow:hidden;background:#f1e8d9}.home-hero-product img{width:100%;height:100%;max-height:390px;object-fit:contain}.home-hero-product span{position:absolute;left:14px;bottom:12px;background:#fffdf4eF;color:#252525;border-radius:20px;padding:8px 12px;font-size:11px;font-weight:600}
+
+/* Final six AP Loomora refinements */
+:root{--brand-ivory:#fffaf0;--brand-pink:#b20b4b}
+body{font-family:'Inter',Arial,sans-serif!important}
+.site-header{background:var(--brand-ivory);color:#202124}
+.brand-row{height:92px;background:var(--brand-ivory);padding:6px 22px}
+.brand{height:100%;width:min(62vw,470px);max-width:470px;display:block;flex:none}
+.brand img{width:100%;height:100%;object-fit:contain;object-position:left center}
+.header-actions .login-link{color:#202124;background:transparent}
+.search-row{background:var(--brand-ivory)}
+.category-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-top:1px solid #eee;padding:0 22px;min-height:49px;white-space:nowrap}
+.category-links{display:flex;align-items:center;gap:0;min-width:0;overflow-x:auto}
+.category-links a{padding:15px 17px;color:#222;font-size:13px;font-weight:600}
+.desktop-nav-actions{display:flex;align-items:center;gap:18px;margin-left:auto;padding-left:16px}
+.desktop-nav-actions button{position:relative;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#222;font:600 13px Inter,Arial,sans-serif;padding:10px 2px;white-space:nowrap}
+.desktop-nav-actions button>span{font-size:18px;line-height:1}
+.desktop-nav-actions .count-badge{position:static;display:inline-block;min-width:17px;height:17px;line-height:17px;text-align:center;padding:0 4px}
+.desktop-nav-actions .count-badge.zero-count{display:none}
+body:not(.home-view) .brand-row{display:none}
+body.brand-scrolled.home-view .brand-row{height:0;padding-top:0;padding-bottom:0;opacity:0;visibility:hidden}
+.home-surprise-banner{display:block;position:relative;width:100%;height:clamp(112px,18vw,190px);overflow:hidden;border-radius:12px;background:#f4e8d9;margin:2px 0 14px}
+.home-surprise-banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 43%}
+.home-surprise-banner span{position:absolute;left:18px;bottom:12px;background:#fffdf0eF;color:#252525;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:600}
+.featured-home{margin-top:0}
+.listing-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:2px 0 14px;padding:0 2px}
+.listing-toolbar select{min-width:170px;padding:11px 14px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#222;font:500 13px Inter,Arial,sans-serif}
+.product-price-line{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.product-price-line .price{margin:0}
+.product-price-line .mrp{margin:0}
+.bought-count{margin:9px 0 10px;color:#202124;font-size:11px;line-height:1.35;font-weight:500}
+.detail-bought-count{font-size:13px;margin:10px 0}
+.card-buttons button{border-radius:10px}
+.yellow-btn{background:#f6c453;color:#342719}
+.orange-btn{background:#e99a48;color:#342719}
+@media(max-width:650px){
+ .brand-row{height:76px;padding:5px 12px}
+ .brand{width:min(70vw,370px);height:64px;max-width:370px}
+ .header-actions .login-link{font-size:13px;padding:9px 4px}
+ .category-nav{justify-content:flex-start;padding:0 4px;min-height:44px}
+ .category-links a{padding:13px 14px;font-size:12px}
+ .desktop-nav-actions{display:none}
+ .home-surprise-banner{height:116px;border-radius:8px;margin:2px 8px 12px;width:calc(100% - 16px)}
+ .home-surprise-banner img{object-position:58% center}
+ .home-surprise-banner span{left:8px;bottom:7px;font-size:9px;padding:5px 8px}
+ .featured-home{margin:8px 0 10px;padding:15px 10px}
+ .listing-toolbar{margin:0 10px 10px}
+ .listing-toolbar select{min-width:145px;padding:10px;font-size:12px}
+ .bought-count{font-size:10px;margin:7px 0 9px}
+ .product-price-line{gap:5px}
+ .card-buttons button{border-radius:10px}
+}
+@media(min-width:651px){.home-surprise-banner{height:clamp(145px,17vw,205px)}.desktop-nav-actions{display:flex}}
+.search-results-view .bottom-nav{display:none!important}
+/* Keep the logo magenta exclusive to the official logo artwork */
+.eyebrow,.section-title small,.listing-head small,.promo-band small,.admin-head small,.policy-card>small,.reviews-head small,.tracking-card>small{color:#555}
+.thumb.active{border-color:#555}
+.tracking-steps li.done i,.tracking-steps li.done:before{background:#444}
+.tracking-steps li.current span{color:#222}
+.policy-card a,.policy-page .breadcrumb a{color:#333}
+.reviews-head h2,.policy-card h1,.detail-info h1,.tracking-card h1{color:#202124}
