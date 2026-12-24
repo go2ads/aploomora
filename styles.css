@@ -220,3 +220,11 @@ body.home-view .brand-row{display:flex!important;visibility:visible!important;op
 #loginPage .secure-note{margin-top:17px;color:#777;font-size:13px;line-height:1.5}
 #customerAuthMessage{font-size:13px;color:#555}
 @media(max-width:650px){#loginPage .account-card{margin:18px 8px;padding:25px 19px}#loginPage .account-card h1{font-size:25px}#customerAuthForm .auth-actions{grid-template-columns:1fr 1fr}}
+
+/* 14th correction: customisation note and desktop-only inline product actions */
+.customisation-note{margin:12px 0 16px!important;padding:12px 14px;border-left:3px solid #D98235;background:#fffaf2;border-radius:8px;color:#51463d;font-size:14px;line-height:1.55}
+.customisation-note a{color:#166534;font-weight:700;text-decoration:underline}
+@media(min-width:800px){
+  .product-sticky-actions{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;max-width:none!important;width:100%;display:flex!important;margin:16px 0 22px;padding:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;z-index:auto!important}
+  .product-sticky-actions button{flex:1;min-height:48px}
+}
