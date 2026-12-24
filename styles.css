@@ -201,3 +201,22 @@ body.home-view .brand-row{display:flex!important;visibility:visible!important;op
  .category-links{gap:9px!important}
  .category-links a{padding:8px 14px!important;font-size:12px!important}
 }
+
+/* 13th correction: bottom navigation uses a moving underline only */
+.bottom-nav{position:fixed;overflow:hidden}
+.bottom-nav button.active{background:transparent!important;color:#222!important;font-weight:700}
+.bottom-nav button.active .nav-icon,.bottom-nav button.active small{color:#222!important}
+.bottom-active-indicator{position:absolute;left:0;bottom:29px;width:24px;height:3px;border-radius:999px;background:#FEE0A7;opacity:0;transform:translateX(0);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .18s ease;pointer-events:none}
+
+/* Premium customer authentication form */
+#loginPage .account-card{max-width:480px;margin:26px auto;padding:30px 26px;border:1px solid #eee8df;border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(40,30,20,.06);text-align:left}
+#loginPage .account-card h1{margin:0 0 24px;text-align:left;font-size:27px;letter-spacing:-.5px}
+#customerAuthForm{display:grid;gap:17px}
+#customerAuthForm label{display:grid;gap:8px;color:#333;font-size:14px;font-weight:600}
+#customerAuthForm input{width:100%;height:50px;padding:0 15px;border:1px solid #dedbd6;border-radius:13px;background:#fff;font:400 15px Inter,Arial,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+#customerAuthForm input:focus{border-color:#D98235;box-shadow:0 0 0 3px rgba(217,130,53,.12)}
+#customerAuthForm .auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:7px}
+#customerAuthForm .auth-actions button{min-height:49px;border-radius:13px;padding:10px 14px;font-weight:700}
+#loginPage .secure-note{margin-top:17px;color:#777;font-size:13px;line-height:1.5}
+#customerAuthMessage{font-size:13px;color:#555}
+@media(max-width:650px){#loginPage .account-card{margin:18px 8px;padding:25px 19px}#loginPage .account-card h1{font-size:25px}#customerAuthForm .auth-actions{grid-template-columns:1fr 1fr}}
