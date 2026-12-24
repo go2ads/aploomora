@@ -53,6 +53,21 @@ window.aplFirebase = {
     return data;
   },
   async deleteProduct(id) { await deleteDoc(doc(db, "products", String(id))); },
+  async loadSavedAddresses() {
+    if (!auth.currentUser) throw new Error("Please sign in to manage saved addresses.");
+    const snap = await getDocs(collection(db, "users", auth.currentUser.uid, "addresses"));
+    return snap.docs.map(d => ({ ...d.data(), id: d.id }));
+  },
+  async saveAddress(address, id) {
+    if (!auth.currentUser) throw new Error("Please sign in to save an address.");
+    const ref = id ? doc(db, "users", auth.currentUser.uid, "addresses", String(id)) : doc(collection(db, "users", auth.currentUser.uid, "addresses"));
+    await setDoc(ref, { ...address, updatedAt: serverTimestamp() }, { merge: true });
+    return ref.id;
+  },
+  async deleteAddress(id) {
+    if (!auth.currentUser) throw new Error("Please sign in to delete an address.");
+    await deleteDoc(doc(db, "users", auth.currentUser.uid, "addresses", String(id)));
+  },
   async createOrder(order) {
     if (!auth.currentUser) throw new Error("Please login before placing your order.");
     const payload = { ...order, customerUid: auth.currentUser.uid, customerEmail: auth.currentUser.email || "", createdAt: serverTimestamp(), status: "Order placed" };

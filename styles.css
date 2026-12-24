@@ -116,3 +116,25 @@ body.brand-scrolled.home-view .brand-row{height:0;padding-top:0;padding-bottom:0
 .tracking-steps li.current span{color:#222}
 .policy-card a,.policy-page .breadcrumb a{color:#333}
 .reviews-head h2,.policy-card h1,.detail-info h1,.tracking-card h1{color:#202124}
+
+/* AP Loomora requested refinements */
+.home-view .site-header{background:#fee0a7!important;color:#222!important}
+.home-view .brand-row{padding:5px 16px!important;min-height:54px!important}
+.home-view .header-actions{display:none!important}
+.home-view .category-nav{background:#fffaf0!important}
+.home-view .category-links{gap:10px!important;padding:8px 14px!important}
+.home-view .category-links a{background:#fee0a7!important;border-radius:999px!important;padding:7px 14px!important;color:#222!important;white-space:nowrap}
+.bought-count{background:transparent!important;color:#000!important;border:0!important;border-radius:0!important;padding:0!important}
+.detail-quantity{display:flex;align-items:center;justify-content:space-between;margin:16px 0;gap:16px}
+.detail-quantity .qty-control,.checkout-item .qty-control{display:inline-flex;align-items:center;gap:12px;margin-top:8px}
+.detail-quantity .qty-control button,.checkout-item .qty-control button{width:32px;height:32px;border:1px solid #ddd;border-radius:9px;background:#fff}
+.detail-actions-placeholder{display:none!important}
+.product-sticky-actions{position:fixed;left:0;right:0;bottom:68px;z-index:30;display:flex;gap:10px;padding:10px 14px;background:#fff;box-shadow:0 -3px 14px #0002}
+.product-sticky-actions button{flex:1;border-radius:10px;min-height:46px}
+.checkout-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+.saved-address-row{padding:12px;border:1px solid #eee;border-radius:10px;margin:10px 0}
+.saved-address-row button,.link-btn{margin-right:10px}
+.account-logout{display:block;width:100%;margin-top:18px}
+@media(min-width:800px){.product-sticky-actions{left:50%;transform:translateX(-50%);max-width:760px;border-radius:12px;bottom:16px}}
+
+.home-view.brand-scrolled .brand-row{display:flex!important;visibility:visible!important;}

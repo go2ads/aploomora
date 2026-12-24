@@ -6,6 +6,11 @@ service cloud.firestore {
         request.auth.token.email == "aploomora@gmail.com";
     }
 
+
+    match /users/{userId}/addresses/{addressId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     match /products/{productId} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
