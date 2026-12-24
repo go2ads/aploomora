@@ -155,3 +155,49 @@ body.brand-scrolled.home-view .brand-row{height:0;padding-top:0;padding-bottom:0
  .category-nav{justify-content:flex-start!important}
  .category-links a{font-size:13px!important;padding:7px 13px!important}
 }
+
+/* AP Loomora final requested visual refinements */
+.site-header{background:#FEE0A7!important;color:#222!important}
+.brand-row{height:58px!important;min-height:58px!important;padding:3px 16px!important;background:#FEE0A7!important;transition:height .2s ease,padding .2s ease}
+.brand{height:52px!important;max-width:min(72vw,360px)!important}
+.brand img{height:100%!important;width:100%!important;object-fit:contain!important}
+.header-actions{display:none!important}
+.search-row{background:#FEE0A7!important;padding:7px 16px 9px!important}
+.searchbox{height:44px!important}
+.category-nav{position:relative!important;background:#FFFAF0!important;min-height:54px!important;padding:7px 12px 10px!important;gap:0!important;justify-content:space-between!important;overflow-x:auto!important}
+.category-links{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;overflow-x:auto!important;position:static!important}
+.category-links a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;background:#FEE0A7!important;border-radius:999px!important;padding:8px 15px!important;color:#252525!important;font-size:13px!important;font-weight:600!important;text-decoration:none!important;position:relative!important}
+.category-links a.active{color:#252525!important}
+.category-active-indicator{position:absolute!important;left:0;bottom:2px;height:3px;width:0;background:#FEE0A7;border-radius:999px;opacity:0;transform:translateX(0);transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),opacity .18s ease;pointer-events:none}
+body:not(.home-view) .brand-row{display:none!important}
+body.home-view .brand-row{display:flex!important;visibility:visible!important;opacity:1!important}
+.bought-count{background:transparent!important;color:#66A875!important;border:0!important;padding:0!important;font-size:12px!important}
+.bought-count strong{font-weight:700!important}
+.bought-count span{font-weight:400!important}
+.stock-status{display:inline-block;font-size:13px;font-weight:700;margin:0 0 8px}
+.stock-status.in-stock{color:#166534}
+.stock-status.out-of-stock{color:#E99A48}
+.product-delivery-estimate{margin:14px 0 18px;padding:12px 0;color:#245B46;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.product-delivery-estimate strong{color:#245B46;font-size:17px}
+.product-delivery-estimate small{color:#777;font-size:12px}
+.delivery-estimate-label{font-weight:600;color:#245B46}
+.detail-delivery{display:none!important}
+.product-sticky-actions button:disabled{opacity:.48;cursor:not-allowed}
+.checkout-selected-address,.address-choice-panel{border:1px solid #e7e7e7;border-radius:12px;padding:14px;margin:12px 0}
+.checkout-selected-address p,.saved-address-row p{line-height:1.55}
+.address-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.address-choice .checkout-selected-address{border:0;padding:0;margin:0}
+.account-greeting{font-size:17px;font-weight:600;margin:8px 0 18px}
+.account-bottom-action{display:block;width:100%;margin-top:22px}
+.bottom-nav button.active{background:#FEE0A7!important;color:#252525!important;border-radius:12px!important}
+.bottom-nav button.active .nav-icon,.bottom-nav button.active small{color:#252525!important}
+.saved-address-row{padding:14px;border:1px solid #eee;border-radius:12px;margin:12px 0}
+@media(max-width:650px){
+ .brand-row{height:58px!important;min-height:58px!important;padding:3px 12px!important}
+ .brand{height:50px!important;width:min(70vw,340px)!important;max-width:340px!important}
+ .search-row{padding:7px 12px 9px!important}
+ .searchbox{height:44px!important}
+ .category-nav{justify-content:flex-start!important;padding:7px 8px 10px!important;min-height:54px!important}
+ .category-links{gap:9px!important}
+ .category-links a{padding:8px 14px!important;font-size:12px!important}
+}

@@ -61,7 +61,7 @@ window.aplFirebase = {
   async saveAddress(address, id) {
     if (!auth.currentUser) throw new Error("Please sign in to save an address.");
     const ref = id ? doc(db, "users", auth.currentUser.uid, "addresses", String(id)) : doc(collection(db, "users", auth.currentUser.uid, "addresses"));
-    await setDoc(ref, { ...address, updatedAt: serverTimestamp() }, { merge: true });
+    await setDoc(ref, { ...address, updatedAtClient: Date.now(), updatedAt: serverTimestamp() }, { merge: true });
     return ref.id;
   },
   async deleteAddress(id) {
