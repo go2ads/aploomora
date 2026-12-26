@@ -53,6 +53,22 @@ window.aplFirebase = {
     return data;
   },
   async deleteProduct(id) { await deleteDoc(doc(db, "products", String(id))); },
+  async saveShoppingState(state) {
+    if (!auth.currentUser) throw new Error("Please sign in to sync your cart and wishlist.");
+    const ref = doc(db, "users", auth.currentUser.uid, "shoppingState", "current");
+    await setDoc(ref, {
+      cart: Array.isArray(state.cart) ? state.cart : [],
+      wishlist: Array.isArray(state.wishlist) ? state.wishlist : [],
+      abandonedCheckout: Array.isArray(state.abandonedCheckout) ? state.abandonedCheckout : [],
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  },
+  async loadShoppingState() {
+    if (!auth.currentUser) throw new Error("Please sign in to sync your cart and wishlist.");
+    const ref = doc(db, "users", auth.currentUser.uid, "shoppingState", "current");
+    const snap = await getDoc(ref);
+    return snap.exists() ? snap.data() : null;
+  },
   async loadSavedAddresses() {
     if (!auth.currentUser) throw new Error("Please sign in to manage saved addresses.");
     const snap = await getDocs(collection(db, "users", auth.currentUser.uid, "addresses"));

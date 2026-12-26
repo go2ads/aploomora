@@ -13,29 +13,60 @@ let savedAddresses=[],selectedAddressId="",detailQuantity=1;
 let products=read("apl_products",defaultProducts),cart=read("apl_cart",[]),wishlist=read("apl_wishlist",[]),orders=read("apl_orders",[]),activeCategory="All",selectedProduct=null,buyNowMode=false,checkoutAddress=null,filteredMin="",filteredMax="";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],money=n=>"₹"+Number(n).toLocaleString("en-IN");
 function toast(s){let t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)}
-function saveAll(){write("apl_products",products);write("apl_cart",cart);write("apl_wishlist",wishlist);write("apl_orders",orders);updateCounts()}
+function saveAll(){write("apl_products",products);write("apl_cart",cart);write("apl_wishlist",wishlist);write("apl_orders",orders);updateCounts();saveCustomerShoppingState()}
+function saveCustomerShoppingState(){
+ const user=window.aplFirebase?.auth?.currentUser;
+ if(!user||!window.aplFirebase?.saveShoppingState)return;
+ window.aplFirebase.saveShoppingState({cart,wishlist,abandonedCheckout:abandonedCheckoutItems()})
+  .catch(err=>console.warn("Customer shopping sync failed",err));
+}
+async function loadCustomerShoppingState(user){
+ if(!user||!window.aplFirebase?.loadShoppingState)return;
+ try{
+  const state=await window.aplFirebase.loadShoppingState();
+  if(!state)return;
+  cart=Array.isArray(state.cart)?state.cart:[];
+  wishlist=Array.isArray(state.wishlist)?state.wishlist:[];
+  write("apl_cart",cart);write("apl_wishlist",wishlist);
+  write("apl_abandoned_checkout",Array.isArray(state.abandonedCheckout)?state.abandonedCheckout:[]);
+  updateCounts();renderHome();
+  if(!$("#cartPage").classList.contains("hidden"))renderCart();
+  if(!$("#wishlistPage").classList.contains("hidden"))renderWishlist();
+ }catch(err){console.warn("Customer shopping state could not be loaded",err)}
+}
 function updateCounts(){const c=cart.reduce((n,x)=>n+x.qty,0);$("#cartCount").textContent=c;$("#wishCount").textContent=wishlist.length;$("#bottomWishCount").textContent=wishlist.length;$("#bottomCartCount").textContent=c;$("#bottomWishCount").classList.toggle("zero-count",!wishlist.length);$("#bottomCartCount").classList.toggle("zero-count",!c);$("#cartPageCount").textContent=`(${c} items)`}
 function productCard(p){let discount=p.old>p.price?Math.round((1-p.price/p.old)*100):0;let bought=Math.max(0,Number(p.boughtCount??20)||0);let inStock=Number(p.stockQuantity||0)>=1;return `<article class="product-card"><div class="product-image" data-product="${p.id}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div class="product-placeholder">AP Loomora</div>`}<button class="wish-btn" data-wish="${p.id}">${wishlist.includes(p.id)?"♥":"♡"}</button></div><div class="product-info"><span class="stock-status ${inStock?'in-stock':'out-of-stock'}">${inStock?'In stock':'Out of stock'}</span><h3 data-product="${p.id}">${esc(p.name)}</h3><div class="product-price-line"><span class="price">${money(p.price)}</span><span class="mrp">${p.old?money(p.old):""}</span><span class="discount">${discount?discount+"% off":""}</span></div><p class="bought-count"><strong>${bought}+ bought</strong> <span>in past month</span></p></div></article>`}
 function boughtRankedProducts(){
  return [...products].sort((a,b)=>(Number(b.boughtCount)||0)-(Number(a.boughtCount)||0));
 }
 function homeCarouselCard(p){
- return `<button type="button" class="home-carousel-card" data-product="${p.id}" aria-label="View ${esc(p.name)}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div class="home-carousel-placeholder">AP Loomora</div>`}<span>${esc(p.name)}</span><small>${money(p.price)}</small></button>`;
+ return productCard(p).replace('class="product-card"','class="product-card home-product-card"');
+}
+function abandonedCheckoutItems(){return read("apl_abandoned_checkout",[]).filter(x=>x&&x.id!=null);}
+function rememberCheckoutItems(items){
+ const previous=abandonedCheckoutItems(),now=Date.now(),next=[...previous];
+ for(const item of items){const id=String(item.id);const old=next.find(x=>String(x.id)===id);if(old){old.updatedAt=now;old.qty=Number(item.qty)||1;}else next.push({id,qty:Number(item.qty)||1,updatedAt:now});}
+ write("apl_abandoned_checkout",next.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,40));saveCustomerShoppingState();
+}
+function removePurchasedCheckoutItems(items){
+ const purchased=new Set(items.map(x=>String(x.id)));
+ write("apl_abandoned_checkout",abandonedCheckoutItems().filter(x=>!purchased.has(String(x.id))));saveCustomerShoppingState();
 }
 function renderHome(){
- const viewed=read("apl_recently_viewed",[]);
- const historyIds=[...viewed,...cart.map(x=>x.id),...wishlist];
- const uniqueIds=[...new Set(historyIds.map(String))];
- let personal=uniqueIds.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
- if(!personal.length)personal=boughtRankedProducts().slice(0,10);
- const bestsellers=boughtRankedProducts().slice(0,12);
- $("#personalCarousel").innerHTML=personal.length?personal.map(homeCarouselCard).join(""):'<div class="empty">Gift hampers will appear here soon.</div>';
- $("#bestSellerCarousel").innerHTML=bestsellers.length?bestsellers.map(homeCarouselCard).join(""):'<div class="empty">No products available yet.</div>';
- updateCounts()
-}
-function rememberProductView(id){
- let ids=read("apl_recently_viewed",[]).map(String).filter(x=>x!==String(id));
- ids.unshift(String(id));write("apl_recently_viewed",ids.slice(0,12));
+ const abandoned=abandonedCheckoutItems().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ const priorityIds=[...abandoned.map(x=>x.id),...cart.map(x=>x.id),...wishlist];
+ const seen=new Set();
+ const personal=priorityIds.map(String).filter(id=>{if(seen.has(id))return false;seen.add(id);return true;}).map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+ const ranked=boughtRankedProducts();
+ const rows=[
+  {id:"personalCarousel",items:personal,empty:"Your checkout, cart and wishlist products will appear here."},
+  {id:"birthdayCarousel",items:ranked.filter(p=>categoryKey(p.category)==="birthday").slice(0,12),empty:"Birthday hampers will appear here soon."},
+  {id:"anniversaryCarousel",items:ranked.filter(p=>categoryKey(p.category)==="anniversary").slice(0,12),empty:"Anniversary hampers will appear here soon."},
+  {id:"weddingCarousel",items:ranked.filter(p=>categoryKey(p.category)==="wedding").slice(0,12),empty:"Wedding hampers will appear here soon."},
+  {id:"customCarousel",items:ranked.filter(p=>categoryKey(p.category)==="custom").slice(0,12),empty:"Custom hampers will appear here soon."}
+ ];
+ rows.forEach(row=>{const el=$("#"+row.id);if(el)el.innerHTML=row.items.length?row.items.map(homeCarouselCard).join(""):`<div class="empty">${row.empty}</div>`;});
+ updateCounts();
 }
 function categoryKey(value){
  const v=String(value||"").trim().toLowerCase();
@@ -126,7 +157,7 @@ function addCart(id,qty=1){const p=products.find(x=>String(x.id)===String(id));i
 function renderWishlist(){const el=$("#wishlistGrid");const saved=products.filter(p=>wishlist.includes(p.id));el.innerHTML=saved.length?saved.map(productCard).join(''):'<div class="empty">Your wishlist is empty. Tap the heart on a hamper to save it.</div>';updateCounts()}
 function renderCart(){let total=0;$("#cartItems").innerHTML=cart.length?cart.map(x=>{let p=products.find(y=>y.id===x.id);if(!p)return"";total+=p.price*x.qty;return `<div class="cart-row"><div class="cart-photo">${p.image?`<img src="${esc(p.image)}">`:"🎁"}</div><div><h3>${esc(p.name)}</h3><span class="price">${money(p.price)}</span><div class="qty-control"><button data-qty="${p.id}" data-delta="-1">−</button>${x.qty}<button data-qty="${p.id}" data-delta="1">+</button></div><div class="cart-row-actions"><button data-remove="${p.id}">Remove</button><button data-wish="${p.id}">♡ Wishlist</button><button data-buy="${p.id}">Buy Now</button></div></div><strong>${money(p.price*x.qty)}</strong></div>`}).join(""):'<div class="empty">Your cart is empty. Find a lovely hamper to get started.</div>';let shipping=total?0:0;$("#cartSummary").innerHTML=`<h3>Price details</h3><div class="summary-line"><span>Item total</span><b>${money(total)}</b></div><div class="summary-line"><span>Delivery</span><b>${shipping?"₹"+shipping:"FREE"}</b></div><div class="summary-line total"><span>Total amount</span><span>${money(total+shipping)}</span></div><button class="yellow-btn full-width" id="cartCheckout" ${!cart.length?"disabled":""}>Proceed to checkout</button><p class="secure-note">Delivery charges, if any, will be shown before order placement.</p>`;updateCounts()}
 function cartTotal(){return cart.reduce((n,x)=>{let p=products.find(y=>y.id===x.id);return n+(p?p.price*x.qty:0)},0)}
-function beginCheckout(mode=false){buyNowMode=mode;selectedAddressId="";selectedCheckoutAddress=null;showPage("checkout");renderCheckout()}
+function beginCheckout(mode=false){buyNowMode=mode;selectedAddressId="";selectedCheckoutAddress=null;const checkoutItems=mode?[{id:selectedProduct,qty:detailQuantity}]:cart.map(x=>({...x}));rememberCheckoutItems(checkoutItems);showPage("checkout");renderCheckout()}
 async function fillStateFromPostalCode(form){
  try{
   const country=form?.elements?.country?.value||"India",pin=form?.elements?.pin?.value?.trim()||"";
@@ -188,7 +219,7 @@ async function placeOrder(){
  try{
    if(!window.aplFirebase?.createOrder) throw new Error("Order service is not ready. Refresh and try again.");
    const orderId=await window.aplFirebase.createOrder(order);
-   order.id=orderId;orders.unshift(order);if(!buyNowMode)cart=[];saveAll();
+   order.id=orderId;orders.unshift(order);removePurchasedCheckoutItems(items);if(!buyNowMode)cart=[];saveAll();
    $("#confirmationTitle").textContent="Order placed successfully!";
    $("#confirmationText").textContent="Your Cash on Delivery order has been submitted.";
    $("#confirmationDetails").innerHTML=`<b>Order ID: ${esc(orderId)}</b><p>Payment: Cash on Delivery</p><p>Total: ${money(total)}</p><p>Deliver to: ${esc(order.address.name)}, ${esc(order.address.city)} – ${esc(order.address.pin)}</p>`;
@@ -350,7 +381,7 @@ function attachFirebaseAuth(){if(!window.aplFirebase||window.aplFirebaseAttached
     renderHome();renderListing();
     if(!$("#adminPage").classList.contains("hidden"))renderAdmin();
   },err=>console.warn("Live product sync unavailable",err));
-  window.aplFirebase.onAuthStateChanged(user=>{refreshCustomerPanel();
+  window.aplFirebase.onAuthStateChanged(user=>{if(user)loadCustomerShoppingState(user);refreshCustomerPanel();
     if(user && (user.email||"").toLowerCase()==="aploomora@gmail.com" && !window.aplOrdersWatching){window.aplOrdersWatching=true;window.aplFirebase.watchOrders(cloudOrders=>{orders=cloudOrders;write("apl_orders",orders);renderAdmin();},err=>console.error("Order sync failed",err));}
     if(!$("#adminPage").classList.contains("hidden"))renderAdmin();
   });

@@ -7,6 +7,10 @@ service cloud.firestore {
     }
 
 
+    match /users/{userId}/shoppingState/{stateId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     match /users/{userId}/addresses/{addressId} {
       allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
     }
