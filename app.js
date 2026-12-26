@@ -35,7 +35,7 @@ async function loadCustomerShoppingState(user){
  }catch(err){console.warn("Customer shopping state could not be loaded",err)}
 }
 function updateCounts(){const c=cart.reduce((n,x)=>n+x.qty,0);$("#cartCount").textContent=c;$("#wishCount").textContent=wishlist.length;$("#bottomWishCount").textContent=wishlist.length;$("#bottomCartCount").textContent=c;$("#bottomWishCount").classList.toggle("zero-count",!wishlist.length);$("#bottomCartCount").classList.toggle("zero-count",!c);$("#cartPageCount").textContent=`(${c} items)`}
-function productCard(p){let discount=p.old>p.price?Math.round((1-p.price/p.old)*100):0;let bought=Math.max(0,Number(p.boughtCount??20)||0);let inStock=Number(p.stockQuantity||0)>=1;return `<article class="product-card"><div class="product-image" data-product="${p.id}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div class="product-placeholder">AP Loomora</div>`}<button class="wish-btn" data-wish="${p.id}">${wishlist.includes(p.id)?"♥":"♡"}</button></div><div class="product-info"><span class="stock-status ${inStock?'in-stock':'out-of-stock'}">${inStock?'In stock':'Out of stock'}</span><h3 data-product="${p.id}">${esc(p.name)}</h3><div class="product-price-line"><span class="price">${money(p.price)}</span><span class="mrp">${p.old?money(p.old):""}</span><span class="discount">${discount?discount+"% off":""}</span></div><p class="bought-count"><strong>${bought}+ bought</strong> <span>in past month</span></p></div></article>`}
+function productCard(p){let discount=p.old>p.price?Math.round((1-p.price/p.old)*100):0;let bought=Math.max(0,Number(p.boughtCount??20)||0);let inStock=Number(p.stockQuantity||0)>=1;return `<article class="product-card" data-product="${p.id}" role="button" tabindex="0"><div class="product-image">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<div class="product-placeholder">AP Loomora</div>`}<button class="wish-btn" data-wish="${p.id}">${wishlist.includes(p.id)?"♥":"♡"}</button></div><div class="product-info"><span class="stock-status ${inStock?'in-stock':'out-of-stock'}">${inStock?'In stock':'Out of stock'}</span><h3 data-product="${p.id}">${esc(p.name)}</h3><div class="product-price-line"><span class="price">${money(p.price)}</span><span class="mrp">${p.old?money(p.old):""}</span><span class="discount">${discount?discount+"% off":""}</span></div><p class="bought-count"><strong>${bought}+ bought</strong> <span>in past month</span></p></div></article>`}
 function boughtRankedProducts(){
  return [...products].sort((a,b)=>(Number(b.boughtCount)||0)-(Number(a.boughtCount)||0));
 }
@@ -53,10 +53,13 @@ function removePurchasedCheckoutItems(items){
  write("apl_abandoned_checkout",abandonedCheckoutItems().filter(x=>!purchased.has(String(x.id))));saveCustomerShoppingState();
 }
 function renderHome(){
+ const user=window.aplFirebase?.auth?.currentUser;
  const abandoned=abandonedCheckoutItems().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const priorityIds=[...abandoned.map(x=>x.id),...cart.map(x=>x.id),...wishlist];
  const seen=new Set();
  const personal=priorityIds.map(String).filter(id=>{if(seen.has(id))return false;seen.add(id);return true;}).map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+ const personalSection=$("#personalCarousel")?.closest(".home-section");
+ if(personalSection)personalSection.classList.toggle("hidden",!user||personal.length===0);
  const ranked=boughtRankedProducts();
  const rows=[
   {id:"personalCarousel",items:personal,empty:"Your checkout, cart and wishlist products will appear here."},
@@ -143,13 +146,31 @@ function updateBottomNavigation(){
  indicator.style.transform=`translateX(${left}px)`;
  indicator.style.opacity="1";
 }
-function showPage(page){
+function persistCurrentPage(page){
+ const params=new URLSearchParams();params.set("page",page);
+ if(page==="product"&&selectedProduct!=null)params.set("id",String(selectedProduct));
+ if(page==="listing"){params.set("category",activeCategory);const q=$("#searchInput")?.value?.trim();if(q)params.set("q",q);}
+ if(page==="checkout"&&buyNowMode)params.set("mode","buy");
+ const next="#"+params.toString();if(location.hash!==next)history.replaceState({page},"",next);
+}
+function restoreCurrentPage(){
+ const raw=location.hash.replace(/^#/,"");if(!raw)return "home";
+ const params=new URLSearchParams(raw);const page=params.get("page");
+ const allowed=["home","listing","product","cart","wishlist","account","login","checkout","confirmation","tracking","myorders","addresses","admin"];
+ if(!allowed.includes(page))return "home";
+ if(page==="listing"){activeCategory=params.get("category")||"All";if($("#searchInput"))$("#searchInput").value=params.get("q")||"";}
+ if(page==="product"){const id=params.get("id");if(id!=null){selectedProduct=id;renderProduct(id);}}
+ if(page==="checkout")buyNowMode=params.get("mode")==="buy";
+ return page;
+}
+function showPage(page,restoring=false){
+ if(!restoring)persistCurrentPage(page);
  $$(".page").forEach(x=>x.classList.add("hidden"));let el=$("#"+page+"Page");if(el)el.classList.remove("hidden");
  const isSearch=page==="listing" && !!$("#searchInput").value.trim();document.body.classList.toggle("search-results-view",isSearch);
  document.body.classList.toggle("home-view",page==="home");if(page==="home")document.body.classList.remove("brand-scrolled");
  $$("#bottomNav button").forEach(x=>x.classList.remove("active"));
  let activeBottom=page==="wishlist"?"bottomWishlist":page==="cart"?"bottomCart":(["account","myorders","addresses","login"].includes(page)?"bottomAccount": "");if(["home","listing","product","checkout","confirmation","tracking"].includes(page))$("#bottomNav [data-page=home]")?.classList.add("active");if(activeBottom)$("#"+activeBottom)?.classList.add("active");updateCategoryNavigation();updateBottomNavigation();
- if(page==="wishlist")renderWishlist();if(page==="product")updateProductDeliveryEstimate();if(page==="listing")renderListing();if(page==="cart")renderCart();if(page==="home")renderHome();if(page==="admin")renderAdmin();if(page==="myorders")loadMyOrders();if(page==="addresses")loadSavedAddressesPage();
+ if(page==="wishlist")renderWishlist();if(page==="product")updateProductDeliveryEstimate();if(page==="listing")renderListing();if(page==="cart")renderCart();if(page==="checkout")renderCheckout();if(page==="home")renderHome();if(page==="admin")renderAdmin();if(page==="myorders")loadMyOrders();if(page==="addresses")loadSavedAddressesPage();
  const user=window.aplFirebase?.auth?.currentUser;
  window.scrollTo({top:0,behavior:"instant"});
 }
@@ -381,12 +402,12 @@ function attachFirebaseAuth(){if(!window.aplFirebase||window.aplFirebaseAttached
     renderHome();renderListing();
     if(!$("#adminPage").classList.contains("hidden"))renderAdmin();
   },err=>console.warn("Live product sync unavailable",err));
-  window.aplFirebase.onAuthStateChanged(user=>{if(user)loadCustomerShoppingState(user);refreshCustomerPanel();
+  window.aplFirebase.onAuthStateChanged(user=>{if(user)loadCustomerShoppingState(user);else{write("apl_abandoned_checkout",[]);}refreshCustomerPanel();renderHome();
     if(user && (user.email||"").toLowerCase()==="aploomora@gmail.com" && !window.aplOrdersWatching){window.aplOrdersWatching=true;window.aplFirebase.watchOrders(cloudOrders=>{orders=cloudOrders;write("apl_orders",orders);renderAdmin();},err=>console.error("Order sync failed",err));}
     if(!$("#adminPage").classList.contains("hidden"))renderAdmin();
   });
 }
 window.addEventListener("apl-firebase-ready",attachFirebaseAuth);if(window.aplFirebase)attachFirebaseAuth();
 let lastScrollY=window.scrollY;window.addEventListener("scroll",()=>{const y=window.scrollY;const down=y>lastScrollY;document.body.classList.remove("brand-scrolled");lastScrollY=y;},{passive:true});
-window.addEventListener("resize",updateCategoryNavigation);$("#year").textContent=new Date().getFullYear();saveAll();renderHome();showPage("home");setInterval(()=>{if(!$("#productPage").classList.contains("hidden"))updateProductDeliveryEstimate()},60000);
+window.addEventListener("resize",updateCategoryNavigation);$("#year").textContent=new Date().getFullYear();saveAll();renderHome();const initialPage=restoreCurrentPage();showPage(initialPage,true);setInterval(()=>{if(!$("#productPage").classList.contains("hidden"))updateProductDeliveryEstimate()},60000);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#imageLightbox").classList.add("hidden")});
